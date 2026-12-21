@@ -570,6 +570,7 @@
           hideStatus(elements.workspaceStatus);
           render();
         } catch (error) {
+          setWorkspaceVisible(false);
           showStatus(elements.loginStatus, 'error', errorMessage(error, '载入'));
         } finally {
           state.loading = false;
@@ -672,6 +673,7 @@
       elements.reloadButton.addEventListener('click', reloadConfig);
       elements.saveButton.addEventListener('click', saveConfig);
       elements.logoutButton.addEventListener('click', logout);
+      if (state.token) loadConfig();
     })();
   </script>
 </body>
