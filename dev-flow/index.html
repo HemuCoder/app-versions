@@ -86,15 +86,14 @@
     input[type="password"] { letter-spacing: .04em; }
     .help { margin: 10px 0 0; color: var(--ink-muted); font-size: 12px; }
     .help a { font-weight: 500; }
-    .token-help { margin-top: 10px; }
+    .token-help { margin-top: 14px; }
     .button {
       min-height: 36px; border: 1px solid transparent; border-radius: var(--radius-control); padding: 7px 14px;
-      font-weight: 600; transition: background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease;
+      font-weight: 600; transition: border-color .16s ease, color .16s ease;
       white-space: nowrap;
     }
     .button-primary { background: var(--sprout); color: var(--sprout-ink); }
     .button-primary:hover:not(:disabled) { background: var(--sprout-hover); }
-    .button-primary.is-ready { background: var(--sprout-hover); border-color: #6ba849; box-shadow: 0 2px 0 #5f993d, 0 5px 12px rgba(71, 119, 49, .2); font-weight: 700; }
     .button-primary:disabled { background: var(--panel-muted); border-color: var(--line); color: var(--ink-faint); opacity: 1; }
     .button-secondary { background: transparent; border-color: transparent; color: var(--ink-muted); }
     .button-secondary:hover:not(:disabled) { background: var(--panel-subtle); border-color: var(--line); color: var(--pine-ink); }
@@ -151,13 +150,14 @@
     .role-card.is-changed .changed-badge { display: inline-block; }
     .control-group + .control-group { margin-top: 8px; }
     .control-label { display: block; margin-bottom: 4px; color: var(--ink-faint); font-size: 11px; }
-    .role-card select { min-height: 40px; padding: 7px 8px; font-size: 12px; }
-    .model-select-wrap { position: relative; min-width: 0; }
-    .model-select-wrap select { min-height: 40px; padding-right: 28px; color: transparent; }
-    .model-select-wrap select option { color: var(--ink-body); }
-    .model-current { position: absolute; z-index: 1; top: 7px; left: 9px; right: 28px; display: flex; flex-wrap: wrap; color: var(--ink-body); font-size: 12px; line-height: 1.3; pointer-events: none; }
+    .select-wrap { position: relative; min-width: 0; }
+    .select-wrap select { appearance: none; -webkit-appearance: none; min-height: 40px; padding: 7px 36px 7px 10px; font-size: 12px; }
+    .select-wrap select option { color: var(--ink-body); }
+    .select-chevron { position: absolute; z-index: 2; top: 50%; right: 12px; width: 12px; height: 12px; transform: translateY(-50%); color: var(--ink-muted); pointer-events: none; }
+    .select-chevron path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
+    .model-select-wrap select { color: transparent; }
+    .model-current { position: absolute; z-index: 1; inset: 0; display: flex; flex-wrap: wrap; align-content: center; align-items: center; padding: 7px 36px 7px 10px; color: var(--ink-body); font-size: 12px; line-height: 16px; pointer-events: none; }
     .model-part { white-space: nowrap; }
-    .model-static { min-height: 32px; padding: 7px 8px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--panel-subtle); color: var(--ink-body); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
     .empty-roles { padding: 14px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-inner); color: var(--ink-muted); font-size: 12px; }
     .workspace-status { margin: 0 0 14px; }
     @media (max-width: 900px) {
@@ -381,7 +381,10 @@
           </div>
           <div class="control-group">
             <label class="control-label">agent</label>
-            <select class="agent-select" aria-label="agent"></select>
+            <div class="select-wrap agent-select-wrap">
+              <select class="agent-select" aria-label="agent"></select>
+              <svg class="select-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.25 4.25 6 8l3.75-3.75"></path></svg>
+            </div>
           </div>
           <div class="control-group">
             <span class="control-label">model</span>
@@ -415,50 +418,49 @@
 
       function setModelCurrent(element, model) {
         element.textContent = '';
-        model.split('/').forEach((part, index, parts) => {
+        const parts = model.split('/');
+        parts.forEach((part, index) => {
           const segment = document.createElement('span');
           segment.className = 'model-part';
           segment.textContent = part + (index < parts.length - 1 ? '/' : '');
           element.appendChild(segment);
         });
+        const selectWrap = element.closest('.select-wrap');
+        const controlHeight = 24 + (parts.length * 16);
+        const height = `${Math.max(40, controlHeight)}px`;
+        selectWrap.style.height = height;
+        selectWrap.querySelector('select').style.height = height;
       }
 
       function updateRoleModel(card, role, stageIndex, roleIndex) {
         const container = card.querySelector('.model-control');
         const models = state.data.models[role.agent];
-        container.innerHTML = '';
-        if (models.length <= 1) {
-          const modelStatic = document.createElement('div');
-          modelStatic.className = 'model-static';
-          modelStatic.textContent = models[0];
-          container.appendChild(modelStatic);
-        } else {
-          const modelWrap = document.createElement('div');
-          modelWrap.className = 'model-select-wrap';
-          const modelSelect = document.createElement('select');
-          modelSelect.className = 'model-select';
-          modelSelect.setAttribute('aria-label', 'model');
-          models.forEach(model => {
-            const option = document.createElement('option');
-            option.value = model;
-            option.textContent = model;
-            modelSelect.appendChild(option);
-          });
-          const selectedModel = models.includes(role.model) ? role.model : models[0];
-          role.model = selectedModel;
-          modelSelect.value = selectedModel;
-          const modelCurrent = document.createElement('span');
-          modelCurrent.className = 'model-current';
-          setModelCurrent(modelCurrent, selectedModel);
-          modelSelect.addEventListener('change', () => {
-            const currentRole = findRole(stageIndex, roleIndex);
-            currentRole.model = modelSelect.value;
-            setModelCurrent(modelCurrent, modelSelect.value);
-            updateSaveState();
-          });
-          modelWrap.append(modelCurrent, modelSelect);
-          container.appendChild(modelWrap);
-        }
+        container.innerHTML = `
+          <div class="select-wrap model-select-wrap">
+            <span class="model-current" aria-hidden="true"></span>
+            <select class="model-select" aria-label="model"></select>
+            <svg class="select-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.25 4.25 6 8l3.75-3.75"></path></svg>
+          </div>
+        `;
+        const modelWrap = container.querySelector('.model-select-wrap');
+        const modelSelect = container.querySelector('.model-select');
+        const modelCurrent = container.querySelector('.model-current');
+        models.forEach(model => {
+          const option = document.createElement('option');
+          option.value = model;
+          option.textContent = model;
+          modelSelect.appendChild(option);
+        });
+        const selectedModel = models.includes(role.model) ? role.model : models[0];
+        role.model = selectedModel;
+        modelSelect.value = selectedModel;
+        setModelCurrent(modelCurrent, selectedModel);
+        modelSelect.addEventListener('change', () => {
+          const currentRole = findRole(stageIndex, roleIndex);
+          currentRole.model = modelSelect.value;
+          setModelCurrent(modelCurrent, modelSelect.value);
+          updateSaveState();
+        });
         card.classList.toggle('is-changed', isRoleChanged(stageIndex, roleIndex));
       }
 
@@ -471,7 +473,6 @@
       function updateSaveState() {
         const changes = changedRoles();
         elements.saveButton.disabled = state.saving || state.loading || changes.length === 0;
-        elements.saveButton.classList.toggle('is-ready', changes.length > 0 && !state.saving && !state.loading);
         elements.saveState.textContent = changes.length ? `${changes.length} 个角色有改动` : '';
         document.querySelectorAll('.role-card').forEach(card => {
           card.classList.toggle('is-changed', isRoleChanged(Number(card.dataset.stageIndex), Number(card.dataset.roleIndex)));
