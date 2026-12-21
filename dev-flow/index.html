@@ -503,6 +503,7 @@
         data.stages.forEach(stage => {
           if (!isRecord(stage) || typeof stage.name !== 'string' || !stage.name) invalidFlow();
           if (stage.note !== undefined && typeof stage.note !== 'string') invalidFlow();
+          if (stage.roles !== undefined && !Array.isArray(stage.roles)) invalidFlow();
           const roles = stageRoles(stage);
           roles.forEach(role => {
             if (!isRecord(role) || typeof role.name !== 'string' || !role.name || typeof role.agent !== 'string' || typeof role.model !== 'string') invalidFlow();
@@ -521,8 +522,13 @@
         if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
         const payload = await response.json();
         if (!isRecord(payload) || typeof payload.content !== 'string' || typeof payload.sha !== 'string' || !payload.sha) invalidFlow();
-        const text = decodeBase64Utf8(payload.content);
-        const data = JSON.parse(text);
+        let data;
+        try {
+          const text = decodeBase64Utf8(payload.content);
+          data = JSON.parse(text);
+        } catch (error) {
+          invalidFlow();
+        }
         validateFlow(data);
         state.data = data;
         state.originalData = cloneData(data);
