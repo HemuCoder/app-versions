@@ -635,7 +635,6 @@
           const contentInfo = isRecord(payload.content) ? payload.content : {};
           const commitInfo = isRecord(payload.commit) ? payload.commit : {};
           if (typeof contentInfo.sha === 'string' && contentInfo.sha) state.sha = contentInfo.sha;
-          if (typeof commitInfo.sha === 'string' && commitInfo.sha) state.sha = commitInfo.sha;
           let commitUrl = '';
           if (typeof commitInfo.html_url === 'string') commitUrl = commitInfo.html_url;
           if (!commitUrl && typeof contentInfo.html_url === 'string') commitUrl = contentInfo.html_url;
