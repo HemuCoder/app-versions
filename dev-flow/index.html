@@ -73,7 +73,7 @@
       width: min(520px, 100%); margin: 8vh auto 0; padding: 28px;
       background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow);
     }
-    .login-panel h1 { margin: 0 0 8px; color: var(--ink); font-size: 28px; font-weight: 500; letter-spacing: -.02em; }
+    .login-panel h1 { margin: 0 0 20px; color: var(--ink); font-size: 28px; font-weight: 500; letter-spacing: -.02em; }
     .login-panel p { margin: 0 0 22px; color: var(--ink-muted); }
     .field-label { display: block; margin-bottom: 7px; color: var(--ink-body); font-size: 13px; font-weight: 600; }
     .token-row { display: flex; gap: 8px; }
@@ -94,10 +94,10 @@
     }
     .button-primary { background: var(--sprout); color: var(--sprout-ink); }
     .button-primary:hover:not(:disabled) { background: var(--sprout-hover); }
-    .button-primary.is-ready { box-shadow: 0 2px 0 #6ba74b, 0 5px 12px rgba(71, 119, 49, .16); }
+    .button-primary.is-ready { background: var(--sprout-hover); border-color: #6ba849; box-shadow: 0 2px 0 #5f993d, 0 5px 12px rgba(71, 119, 49, .2); font-weight: 700; }
     .button-primary:disabled { background: var(--panel-muted); border-color: var(--line); color: var(--ink-faint); opacity: 1; }
-    .button-secondary { background: var(--panel); border-color: var(--line-strong); color: var(--ink-body); }
-    .button-secondary:hover:not(:disabled) { background: var(--panel-subtle); border-color: var(--pine); color: var(--pine-ink); }
+    .button-secondary { background: transparent; border-color: transparent; color: var(--ink-muted); }
+    .button-secondary:hover:not(:disabled) { background: var(--panel-subtle); border-color: var(--line); color: var(--pine-ink); }
     .button-quiet { background: transparent; border-color: transparent; color: var(--pine); padding-inline: 8px; }
     .button-quiet:hover:not(:disabled) { background: var(--pine-soft); }
     .button:disabled { opacity: .62; }
@@ -137,13 +137,12 @@
       content: ""; position: absolute; z-index: 1; right: -22px; top: 35px; width: 10px; height: 10px; border-top: 2px solid var(--pine); border-right: 2px solid var(--pine); transform: rotate(45deg);
     }
     .stage-header { height: 76px; padding: 10px 11px; background: var(--panel-subtle); border: 1px solid var(--line); border-radius: var(--radius-inner); position: relative; z-index: 2; overflow: hidden; }
-    .stage-header.is-fixed { background: var(--panel-subtle); border-color: var(--line); }
+    .stage-header.is-fixed { background: var(--panel); border-color: var(--line-strong); }
+    .stage-header.is-fixed .stage-name { white-space: nowrap; }
     .stage-number { color: var(--ink-faint); font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
     .stage-name { margin-top: 5px; color: var(--ink); font-weight: 600; line-height: 1.3; word-break: break-word; }
     .stage-note { margin-top: 4px; color: var(--ink-muted); font-size: 12px; line-height: 1.35; }
     .stage-body { display: grid; gap: 10px; padding-top: 10px; }
-    .fixed-node { min-height: 82px; padding: 14px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-inner); background: var(--panel); display: flex; align-items: center; justify-content: center; }
-    .fixed-node-label { color: var(--ink-faint); font-size: 12px; font-weight: 600; letter-spacing: .03em; }
     .role-card { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-inner); background: var(--panel); transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease; }
     .role-card.is-changed { border-color: var(--pine); background: #fbfefd; box-shadow: 0 0 0 3px rgba(44, 106, 91, .09); }
     .role-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 7px; margin-bottom: 9px; }
@@ -152,11 +151,12 @@
     .role-card.is-changed .changed-badge { display: inline-block; }
     .control-group + .control-group { margin-top: 8px; }
     .control-label { display: block; margin-bottom: 4px; color: var(--ink-faint); font-size: 11px; }
-    .role-card select { min-height: 32px; padding: 5px 8px; font-size: 12px; }
+    .role-card select { min-height: 40px; padding: 7px 8px; font-size: 12px; }
     .model-select-wrap { position: relative; min-width: 0; }
     .model-select-wrap select { min-height: 40px; padding-right: 28px; color: transparent; }
     .model-select-wrap select option { color: var(--ink-body); }
-    .model-current { position: absolute; z-index: 1; top: 7px; left: 9px; right: 28px; color: var(--ink-body); font-size: 12px; line-height: 1.3; overflow-wrap: anywhere; pointer-events: none; }
+    .model-current { position: absolute; z-index: 1; top: 7px; left: 9px; right: 28px; display: flex; flex-wrap: wrap; color: var(--ink-body); font-size: 12px; line-height: 1.3; pointer-events: none; }
+    .model-part { white-space: nowrap; }
     .model-static { min-height: 32px; padding: 7px 8px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--panel-subtle); color: var(--ink-body); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
     .empty-roles { padding: 14px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-inner); color: var(--ink-muted); font-size: 12px; }
     .workspace-status { margin: 0 0 14px; }
@@ -196,7 +196,6 @@
     <main class="main">
       <section class="login-panel" id="loginPanel" aria-labelledby="loginTitle">
         <h1 id="loginTitle">连接 GitHub</h1>
-        <p>输入一个有仓库写入权限的 fine-grained token，读取并更新流程配置。</p>
         <label class="field-label" for="tokenInput">Personal access token</label>
         <div class="token-row">
           <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
@@ -233,6 +232,7 @@
       const API_URL = `https://api.github.com/repos/${REPOSITORY}/contents/${FILE_PATH}`;
       const TOKEN_STORAGE_KEY = 'dev-flow.github-token';
       const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new?name=dev-flow%20%E9%85%8D%E7%BD%AE&description=%E6%9B%B4%E6%96%B0%20DanaSkill%20%E7%9A%84%20dev-flow%20%E9%85%8D%E7%BD%AE&target_name=HemuCoder&expires_in=366&contents=write';
+      const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
 
       const elements = {
         loginPanel: document.querySelector('#loginPanel'),
@@ -251,7 +251,7 @@
       };
 
       const state = {
-        token: localStorage.getItem(TOKEN_STORAGE_KEY) || '',
+        token: typeof storedToken === 'string' ? storedToken : '',
         data: null,
         originalData: null,
         sha: '',
@@ -302,28 +302,26 @@
       }
 
       function findRole(stageIndex, roleIndex) {
-        return state.data?.stages?.[stageIndex]?.roles?.[roleIndex];
+        return state.data.stages[stageIndex].roles[roleIndex];
       }
 
       function changedRoles() {
-        if (!state.data || !state.originalData) return [];
         const changes = [];
         state.data.stages.forEach((stage, stageIndex) => {
-          (stage.roles || []).forEach((role, roleIndex) => {
-            const original = state.originalData.stages?.[stageIndex]?.roles?.[roleIndex];
-            if (!original || original.agent !== role.agent || original.model !== role.model) changes.push(role);
+          stageRoles(stage).forEach((role, roleIndex) => {
+            const original = state.originalData.stages[stageIndex].roles[roleIndex];
+            if (original.agent !== role.agent || original.model !== role.model) changes.push(role);
           });
         });
         return changes;
       }
 
       function changedRoleValues() {
-        if (!state.data || !state.originalData) return [];
         const changes = [];
         state.data.stages.forEach((stage, stageIndex) => {
-          (stage.roles || []).forEach((role, roleIndex) => {
-            const original = state.originalData.stages?.[stageIndex]?.roles?.[roleIndex];
-            if (!original || original.agent !== role.agent || original.model !== role.model) {
+          stageRoles(stage).forEach((role, roleIndex) => {
+            const original = state.originalData.stages[stageIndex].roles[roleIndex];
+            if (original.agent !== role.agent || original.model !== role.model) {
               changes.push({ stageIndex, roleIndex, agent: role.agent, model: role.model });
             }
           });
@@ -332,23 +330,25 @@
       }
 
       function stageWeight(stage) {
-        if (!stage.roles?.length) return 0.68;
-        const models = Object.values(state.data.models || {}).flat();
+        const roles = stageRoles(stage);
+        if (!roles.length) return Math.max(0.88, Math.min(1.1, stage.name.length / 6));
+        const models = Object.values(state.data.models).flat();
         const longestModel = models.reduce((longest, model) => Math.max(longest, String(model).length), 0);
-        const longestRole = stage.roles.reduce((longest, role) => Math.max(longest, String(role.name || '').length), 0);
+        const longestRole = roles.reduce((longest, role) => Math.max(longest, role.name.length), 0);
         return Math.max(1.35, Math.min(2.05, Math.max(longestModel / 22, longestRole / 10)));
       }
 
       function render() {
-        const stages = Array.isArray(state.data?.stages) ? state.data.stages : [];
+        const stages = state.data.stages;
         elements.flowGrid.style.setProperty('--stage-count', Math.max(stages.length, 1));
-        elements.flowGrid.style.gridTemplateColumns = stages.map(stage => `${stageWeight(stage)}fr`).join(' ') || '1fr';
+        elements.flowGrid.style.gridTemplateColumns = stages.length ? stages.map(stage => `${stageWeight(stage)}fr`).join(' ') : '1fr';
         elements.flowGrid.innerHTML = '';
 
         stages.forEach((stage, stageIndex) => {
           const stageElement = document.createElement('article');
           stageElement.className = 'stage';
-          const isFixed = !Array.isArray(stage.roles) || stage.roles.length === 0;
+          const roles = stageRoles(stage);
+          const isFixed = roles.length === 0;
           stageElement.innerHTML = `
             <div class="stage-header${isFixed ? ' is-fixed' : ''}">
               <div class="stage-number">${String(stageIndex + 1).padStart(2, '0')}</div>
@@ -357,17 +357,12 @@
             </div>
             <div class="stage-body"></div>
           `;
-          stageElement.querySelector('.stage-name').textContent = stage.name || '';
+          stageElement.querySelector('.stage-name').textContent = stage.name;
           if (stage.note) stageElement.querySelector('.stage-note').textContent = stage.note;
           const body = stageElement.querySelector('.stage-body');
 
-          if (isFixed) {
-            const fixedNode = document.createElement('div');
-            fixedNode.className = 'fixed-node';
-            fixedNode.innerHTML = '<div class="fixed-node-label">固定步骤</div>';
-            body.appendChild(fixedNode);
-          } else {
-            stage.roles.forEach((role, roleIndex) => body.appendChild(renderRole(role, stageIndex, roleIndex)));
+          if (!isFixed) {
+            roles.forEach((role, roleIndex) => body.appendChild(renderRole(role, stageIndex, roleIndex)));
           }
           elements.flowGrid.appendChild(stageElement);
         });
@@ -394,11 +389,11 @@
           </div>
           ${role.note ? '<div class="stage-note role-note"></div>' : ''}
         `;
-        card.querySelector('.role-name').textContent = role.name || '';
+        card.querySelector('.role-name').textContent = role.name;
         if (role.note) card.querySelector('.role-note').textContent = role.note;
 
         const agentSelect = card.querySelector('.agent-select');
-        Object.keys(state.data.models || {}).forEach(agent => {
+        Object.keys(state.data.models).forEach(agent => {
           const option = document.createElement('option');
           option.value = agent;
           option.textContent = agent;
@@ -407,9 +402,9 @@
         agentSelect.value = role.agent;
         agentSelect.addEventListener('change', () => {
           const currentRole = findRole(stageIndex, roleIndex);
-          const models = state.data.models?.[agentSelect.value] || [];
+          const models = state.data.models[agentSelect.value];
           currentRole.agent = agentSelect.value;
-          currentRole.model = models[0] || '';
+          currentRole.model = models[0];
           updateRoleModel(card, currentRole, stageIndex, roleIndex);
           updateSaveState();
         });
@@ -418,14 +413,24 @@
         return card;
       }
 
+      function setModelCurrent(element, model) {
+        element.textContent = '';
+        model.split('/').forEach((part, index, parts) => {
+          const segment = document.createElement('span');
+          segment.className = 'model-part';
+          segment.textContent = part + (index < parts.length - 1 ? '/' : '');
+          element.appendChild(segment);
+        });
+      }
+
       function updateRoleModel(card, role, stageIndex, roleIndex) {
         const container = card.querySelector('.model-control');
-        const models = state.data.models?.[role.agent] || [];
+        const models = state.data.models[role.agent];
         container.innerHTML = '';
         if (models.length <= 1) {
           const modelStatic = document.createElement('div');
           modelStatic.className = 'model-static';
-          modelStatic.textContent = models[0] || role.model || '';
+          modelStatic.textContent = models[0];
           container.appendChild(modelStatic);
         } else {
           const modelWrap = document.createElement('div');
@@ -439,16 +444,16 @@
             option.textContent = model;
             modelSelect.appendChild(option);
           });
-          const selectedModel = models.includes(role.model) ? role.model : models[0] || role.model || '';
+          const selectedModel = models.includes(role.model) ? role.model : models[0];
           role.model = selectedModel;
           modelSelect.value = selectedModel;
           const modelCurrent = document.createElement('span');
           modelCurrent.className = 'model-current';
-          modelCurrent.textContent = selectedModel;
+          setModelCurrent(modelCurrent, selectedModel);
           modelSelect.addEventListener('change', () => {
             const currentRole = findRole(stageIndex, roleIndex);
             currentRole.model = modelSelect.value;
-            modelCurrent.textContent = modelSelect.value;
+            setModelCurrent(modelCurrent, modelSelect.value);
             updateSaveState();
           });
           modelWrap.append(modelCurrent, modelSelect);
@@ -459,8 +464,8 @@
 
       function isRoleChanged(stageIndex, roleIndex) {
         const role = findRole(stageIndex, roleIndex);
-        const original = state.originalData?.stages?.[stageIndex]?.roles?.[roleIndex];
-        return Boolean(role && original && (role.agent !== original.agent || role.model !== original.model));
+        const original = state.originalData.stages[stageIndex].roles[roleIndex];
+        return role.agent !== original.agent || role.model !== original.model;
       }
 
       function updateSaveState() {
@@ -479,16 +484,49 @@
         elements.logoutButton.hidden = !visible;
       }
 
+      function isRecord(value) {
+        return value !== null && typeof value === 'object' && !Array.isArray(value);
+      }
+
+      function invalidFlow() {
+        throw new Error('配置格式不正确');
+      }
+
+      function validateFlow(data) {
+        if (!isRecord(data) || !Array.isArray(data.stages) || !isRecord(data.models)) invalidFlow();
+        const agents = Object.keys(data.models);
+        if (!agents.length) invalidFlow();
+        agents.forEach(agent => {
+          const models = data.models[agent];
+          if (!Array.isArray(models) || !models.length || models.some(model => typeof model !== 'string' || !model)) invalidFlow();
+        });
+        data.stages.forEach(stage => {
+          if (!isRecord(stage) || typeof stage.name !== 'string' || !stage.name) invalidFlow();
+          if (stage.note !== undefined && typeof stage.note !== 'string') invalidFlow();
+          const roles = stageRoles(stage);
+          roles.forEach(role => {
+            if (!isRecord(role) || typeof role.name !== 'string' || !role.name || typeof role.agent !== 'string' || typeof role.model !== 'string') invalidFlow();
+            if (!Object.prototype.hasOwnProperty.call(data.models, role.agent) || !data.models[role.agent].includes(role.model)) invalidFlow();
+            if (role.note !== undefined && typeof role.note !== 'string') invalidFlow();
+          });
+        });
+      }
+
+      function stageRoles(stage) {
+        return stage.roles === undefined ? [] : stage.roles;
+      }
+
       async function readFlow() {
         const response = await fetch(API_URL, { headers: authHeaders(state.token) });
         if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
         const payload = await response.json();
-        const text = decodeBase64Utf8(payload.content || '');
+        if (!isRecord(payload) || typeof payload.content !== 'string' || typeof payload.sha !== 'string' || !payload.sha) invalidFlow();
+        const text = decodeBase64Utf8(payload.content);
         const data = JSON.parse(text);
-        if (!Array.isArray(data.stages) || !data.models || typeof data.models !== 'object') throw new Error('配置格式不正确');
+        validateFlow(data);
         state.data = data;
         state.originalData = cloneData(data);
-        state.sha = payload.sha || '';
+        state.sha = payload.sha;
       }
 
       function tokenCreateLink() {
@@ -496,12 +534,13 @@
       }
 
       function errorMessage(error, action) {
-        if (error?.status === 401) return `token 无效或已过期。${tokenCreateLink()} 后粘贴新 token，再${action}。`;
-        if (error?.status === 403) return 'token 没有 DanaSkill 的写入权限，请在 token 设置里只选 DanaSkill 并授予 Contents 写入权限，然后重试。';
-        if (error?.status === 404) return '找不到配置文件或仓库，请确认 token 已授权 DanaSkill。';
-        if (error?.status === 409) return '文件在别处被改过。请重新载入最新内容，再确认一次改动。';
-        if (error?.status === 422) return 'GitHub 拒绝了这次提交，请检查配置内容后重试。';
-        if (error?.message === '配置格式不正确') return error.message;
+        const status = error && error.status;
+        if (status === 401) return `token 无效或已过期。${tokenCreateLink()} 后粘贴新 token，再${action}。`;
+        if (status === 403) return 'token 没有 DanaSkill 的写入权限，请在 token 设置里只选 DanaSkill 并授予 Contents 写入权限，然后重试。';
+        if (status === 404) return '找不到配置文件或仓库，请确认 token 已授权 DanaSkill。';
+        if (status === 409) return '文件在别处被改过。请重新载入最新内容，再确认一次改动。';
+        if (status === 422) return 'GitHub 拒绝了这次提交，请检查配置内容后重试。';
+        if (error && error.message === '配置格式不正确') return error.message;
         return `网络失败，请检查连接后重试。${action === '载入' ? '可以重新载入。' : '可以再次点击生效。'}`;
       }
 
@@ -541,7 +580,8 @@
         try {
           await readFlow();
           pendingChanges.forEach(change => {
-            const role = state.data.stages?.[change.stageIndex]?.roles?.[change.roleIndex];
+            const stage = state.data.stages[change.stageIndex];
+            const role = stageRoles(stage)[change.roleIndex];
             if (role) {
               role.agent = change.agent;
               role.model = change.model;
@@ -555,7 +595,8 @@
           }
         } catch (error) {
           showStatus(elements.workspaceStatus, 'error', `${errorMessage(error, '载入')} <button class="button button-quiet" type="button" id="retryLoadButton">重试</button>`);
-          document.querySelector('#retryLoadButton')?.addEventListener('click', reloadConfig);
+          const retryButton = document.querySelector('#retryLoadButton');
+          if (retryButton) retryButton.addEventListener('click', reloadConfig);
         } finally {
           state.loading = false;
           elements.reloadButton.disabled = false;
@@ -584,17 +625,23 @@
           if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
           const payload = await response.json();
           state.originalData = cloneData(state.data);
-          state.sha = payload.content?.sha || payload.commit?.sha || state.sha;
-          const commitUrl = payload.commit?.html_url || payload.content?.html_url;
+          const contentInfo = isRecord(payload.content) ? payload.content : {};
+          const commitInfo = isRecord(payload.commit) ? payload.commit : {};
+          if (typeof contentInfo.sha === 'string' && contentInfo.sha) state.sha = contentInfo.sha;
+          if (typeof commitInfo.sha === 'string' && commitInfo.sha) state.sha = commitInfo.sha;
+          let commitUrl = '';
+          if (typeof commitInfo.html_url === 'string') commitUrl = commitInfo.html_url;
+          if (!commitUrl && typeof contentInfo.html_url === 'string') commitUrl = contentInfo.html_url;
           const link = commitUrl ? ` <a href="${commitUrl}" target="_blank" rel="noreferrer">查看提交</a>` : '';
           showStatus(elements.workspaceStatus, 'success', `已生效。${link}`);
         } catch (error) {
-          if (error?.status === 409) {
+          if (error && error.status === 409) {
             await reloadConfig(true);
             return;
           }
           showStatus(elements.workspaceStatus, 'error', `${errorMessage(error, '生效')} <button class="button button-quiet" type="button" id="retrySaveButton">重试</button>`);
-          document.querySelector('#retrySaveButton')?.addEventListener('click', saveConfig);
+          const retryButton = document.querySelector('#retrySaveButton');
+          if (retryButton) retryButton.addEventListener('click', saveConfig);
         } finally {
           state.saving = false;
           updateSaveState();
