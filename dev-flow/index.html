@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>dev-flow 配置</title>
+  <style>
+    :root {
+      --canvas: #f8faf9;
+      --chrome: #eff3f1;
+      --panel: #ffffff;
+      --panel-subtle: #f7f9f8;
+      --panel-muted: #eef2f0;
+      --ink: #121917;
+      --ink-body: #26322f;
+      --ink-muted: #54635f;
+      --ink-faint: #667571;
+      --line: #e9eeeb;
+      --line-strong: #c8d3ce;
+      --control-line: #7e8e88;
+      --pine: #2c6a5b;
+      --pine-hover: #23574a;
+      --pine-soft: #e2f1ed;
+      --pine-ink: #184338;
+      --sprout: #9bd869;
+      --sprout-hover: #8ccb58;
+      --sprout-ink: #13260e;
+      --success-soft: #e3f3e9;
+      --success-ink: #18633c;
+      --warning-soft: #fdf1e2;
+      --warning-ink: #864c0e;
+      --danger-soft: #fbeceb;
+      --danger-ink: #9e2827;
+      --danger-accent: #c2413b;
+      --info-soft: #e7f1fa;
+      --info-ink: #1d5987;
+      --radius-control: .5rem;
+      --radius-inner: .6875rem;
+      --radius-card: .9375rem;
+      --shadow: 0 6px 18px rgba(25, 54, 46, .06);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--canvas);
+      color: var(--ink-body);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    button, input, select { font: inherit; }
+    button, select { cursor: pointer; }
+    button:disabled, select:disabled { cursor: not-allowed; }
+    a { color: var(--pine); }
+    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      min-height: 68px;
+      padding: 0 32px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: grid; place-items: center; flex: 0 0 auto;
+      color: var(--sprout-ink); background: var(--sprout);
+      font-size: 16px; font-weight: 700;
+    }
+    .brand-copy { min-width: 0; }
+    .brand-title { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); }
+    .brand-subtitle { margin: 1px 0 0; color: var(--ink-muted); font-size: 12px; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .repo-name { color: var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    .main { width: min(100%, 1440px); margin: 0 auto; padding: 28px 32px 40px; flex: 1; }
+    .login-panel {
+      width: min(520px, 100%); margin: 8vh auto 0; padding: 28px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow);
+    }
+    .login-panel h1 { margin: 0 0 8px; color: var(--ink); font-size: 28px; font-weight: 500; letter-spacing: -.02em; }
+    .login-panel p { margin: 0 0 22px; color: var(--ink-muted); }
+    .field-label { display: block; margin-bottom: 7px; color: var(--ink-body); font-size: 13px; font-weight: 600; }
+    .token-row { display: flex; gap: 8px; }
+    .token-row input { flex: 1; min-width: 0; }
+    input, select {
+      min-height: 36px; width: 100%; padding: 7px 10px; border: 1px solid var(--control-line); border-radius: var(--radius-control);
+      background: var(--panel); color: var(--ink); outline: none;
+    }
+    input:focus, select:focus { border-color: var(--pine); box-shadow: 0 0 0 3px rgba(44, 106, 91, .14); }
+    input[type="password"] { letter-spacing: .04em; }
+    .help { margin: 10px 0 0; color: var(--ink-muted); font-size: 12px; }
+    .help a { font-weight: 500; }
+    .token-note { margin-top: 2px; color: var(--ink-faint); font-size: 12px; }
+    .button {
+      min-height: 36px; border: 1px solid transparent; border-radius: var(--radius-control); padding: 7px 14px;
+      font-weight: 600; transition: background-color .16s ease, border-color .16s ease, color .16s ease, opacity .16s ease;
+      white-space: nowrap;
+    }
+    .button-primary { background: var(--sprout); color: var(--sprout-ink); }
+    .button-primary:hover:not(:disabled) { background: var(--sprout-hover); }
+    .button-secondary { background: var(--panel); border-color: var(--line-strong); color: var(--ink-body); }
+    .button-secondary:hover:not(:disabled) { background: var(--panel-subtle); border-color: var(--pine); color: var(--pine-ink); }
+    .button-quiet { background: transparent; border-color: transparent; color: var(--pine); padding-inline: 8px; }
+    .button-quiet:hover:not(:disabled) { background: var(--pine-soft); }
+    .button:disabled { opacity: .46; }
+    .status {
+      margin-top: 16px; padding: 11px 13px; border-radius: var(--radius-inner); font-size: 13px; display: none;
+    }
+    .status.is-visible { display: block; }
+    .status.info { background: var(--info-soft); color: var(--info-ink); }
+    .status.success { background: var(--success-soft); color: var(--success-ink); }
+    .status.warning { background: var(--warning-soft); color: var(--warning-ink); }
+    .status.error { background: var(--danger-soft); color: var(--danger-ink); }
+    .status a { color: inherit; font-weight: 600; }
+    .loading { display: inline-flex; align-items: center; gap: 8px; }
+    .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+    .workspace { display: none; }
+    .workspace.is-visible { display: block; }
+    .page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-bottom: 22px; }
+    .page-heading h1 { margin: 0; color: var(--ink); font-size: 32px; line-height: 1.2; font-weight: 500; letter-spacing: -.025em; }
+    .page-heading p { margin: 7px 0 0; color: var(--ink-muted); }
+    .heading-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .save-state { color: var(--ink-muted); font-size: 12px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); }
+    .flow-panel { padding: 20px; overflow: hidden; }
+    .panel-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .panel-heading h2 { margin: 0; color: var(--ink); font-size: 16px; font-weight: 600; }
+    .panel-heading span { color: var(--ink-faint); font-size: 12px; }
+    .flow-scroll { overflow-x: auto; overflow-y: visible; padding-bottom: 8px; }
+    .flow-grid {
+      --stage-count: 1;
+      min-width: max(100%, calc(var(--stage-count) * 154px + (var(--stage-count) - 1) * 22px));
+      display: grid; grid-template-columns: repeat(var(--stage-count), minmax(0, 1fr)); column-gap: 22px; align-items: stretch;
+      position: relative;
+    }
+    .stage { min-width: 0; position: relative; }
+    .stage:not(:last-child)::after {
+      content: ""; position: absolute; z-index: 0; right: -28px; top: 42px; width: 28px; height: 1px; background: var(--line-strong);
+    }
+    .stage:not(:last-child)::before {
+      content: ""; position: absolute; z-index: 1; right: -28px; top: 38px; width: 8px; height: 8px; border-top: 1px solid var(--line-strong); border-right: 1px solid var(--line-strong); transform: rotate(45deg);
+    }
+    .stage-header { min-height: 58px; padding: 11px 12px; background: var(--panel-subtle); border: 1px solid var(--line); border-radius: var(--radius-inner); position: relative; z-index: 2; }
+    .stage-header.is-fixed { background: var(--pine-soft); border-color: #c5e2d9; }
+    .stage-number { color: var(--ink-faint); font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .stage-name { margin-top: 5px; color: var(--ink); font-weight: 600; line-height: 1.3; word-break: break-word; }
+    .stage-note { margin-top: 4px; color: var(--ink-muted); font-size: 12px; line-height: 1.35; }
+    .stage-body { display: grid; gap: 10px; padding-top: 12px; }
+    .fixed-node { min-height: 94px; padding: 14px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-inner); background: var(--panel); display: flex; flex-direction: column; justify-content: center; }
+    .fixed-node-label { color: var(--ink); font-weight: 600; }
+    .fixed-node-note { margin-top: 5px; color: var(--ink-muted); font-size: 12px; line-height: 1.35; }
+    .role-card { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-inner); background: var(--panel); transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease; }
+    .role-card.is-changed { border-color: var(--pine); background: #fbfefd; box-shadow: 0 0 0 3px rgba(44, 106, 91, .09); }
+    .role-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 7px; margin-bottom: 9px; }
+    .role-name { color: var(--ink); font-weight: 600; line-height: 1.3; word-break: break-word; }
+    .changed-badge { display: none; flex: 0 0 auto; padding: 2px 6px; border-radius: var(--radius-pill, 999px); background: var(--pine-soft); color: var(--pine-ink); font-size: 11px; }
+    .role-card.is-changed .changed-badge { display: inline-block; }
+    .control-group + .control-group { margin-top: 8px; }
+    .control-label { display: block; margin-bottom: 4px; color: var(--ink-faint); font-size: 11px; }
+    .role-card select { min-height: 32px; padding: 5px 8px; font-size: 12px; }
+    .model-static { min-height: 32px; padding: 7px 8px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--panel-subtle); color: var(--ink-body); font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+    .empty-roles { padding: 14px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-inner); color: var(--ink-muted); font-size: 12px; }
+    .workspace-status { margin: 0 0 14px; }
+    .footer-note { margin-top: 15px; color: var(--ink-faint); font-size: 12px; text-align: center; }
+    @media (max-width: 900px) {
+      .topbar { padding: 0 20px; }
+      .main { padding: 22px 20px 32px; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .heading-actions { justify-content: flex-start; }
+      .flow-panel { padding: 16px; }
+      .flow-grid { min-width: calc(var(--stage-count) * 174px + (var(--stage-count) - 1) * 24px); grid-template-columns: repeat(var(--stage-count), minmax(150px, 1fr)); column-gap: 24px; }
+      .stage:not(:last-child)::after { right: -24px; width: 24px; }
+      .stage:not(:last-child)::before { right: -24px; }
+    }
+    @media (max-width: 560px) {
+      .topbar { min-height: 60px; padding: 0 16px; }
+      .repo-name { display: none; }
+      .main { padding: 18px 14px 28px; }
+      .login-panel { margin-top: 5vh; padding: 20px; }
+      .page-heading h1 { font-size: 26px; }
+      .topbar-actions { gap: 2px; }
+      .token-row { display: block; }
+      .token-row .button { width: 100%; margin-top: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">↗</div>
+        <div class="brand-copy">
+          <p class="brand-title">dev-flow 配置</p>
+          <p class="brand-subtitle">角色与模型</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="repo-name" id="repoName"></span>
+        <button class="button button-quiet" id="logoutButton" type="button" hidden>退出</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="login-panel" id="loginPanel" aria-labelledby="loginTitle">
+        <h1 id="loginTitle">连接 GitHub</h1>
+        <p>输入一个有仓库写入权限的 fine-grained token，读取并更新流程配置。</p>
+        <label class="field-label" for="tokenInput">Personal access token</label>
+        <div class="token-row">
+          <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+          <button class="button button-primary" id="loadButton" type="button">载入配置</button>
+        </div>
+        <p class="help"><a id="tokenLink" target="_blank" rel="noreferrer">创建 fine-grained token</a></p>
+        <p class="token-note">仓库只选 DanaSkill</p>
+        <div class="status" id="loginStatus" role="status" aria-live="polite"></div>
+      </section>
+
+      <section class="workspace" id="workspace" aria-labelledby="pageTitle">
+        <div class="page-heading">
+          <div>
+            <h1 id="pageTitle">dev-flow</h1>
+            <p>按角色选择 agent 和模型，保存后写回默认分支。</p>
+          </div>
+          <div class="heading-actions">
+            <span class="save-state" id="saveState">未载入</span>
+            <button class="button button-secondary" id="reloadButton" type="button">重新载入</button>
+            <button class="button button-primary" id="saveButton" type="button" disabled>生效</button>
+          </div>
+        </div>
+        <div class="workspace-status status" id="workspaceStatus" role="status" aria-live="polite"></div>
+        <section class="panel flow-panel" aria-labelledby="flowTitle">
+          <div class="panel-heading">
+            <h2 id="flowTitle">流程</h2>
+            <span id="flowMeta"></span>
+          </div>
+          <div class="flow-scroll">
+            <div class="flow-grid" id="flowGrid"></div>
+          </div>
+        </section>
+        <p class="footer-note">修改只会提交角色的 agent 和 model，其他配置保持原样。</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const REPOSITORY = 'HemuCoder/DanaSkill';
+      const FILE_PATH = 'dev-flow/flow.json';
+      const API_URL = `https://api.github.com/repos/${REPOSITORY}/contents/${FILE_PATH}`;
+      const TOKEN_STORAGE_KEY = 'dev-flow.github-token';
+      const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new?name=dev-flow%20%E9%85%8D%E7%BD%AE&description=%E6%9B%B4%E6%96%B0%20DanaSkill%20%E7%9A%84%20dev-flow%20%E9%85%8D%E7%BD%AE&target_name=HemuCoder&expires_in=366&contents=write';
+
+      const elements = {
+        loginPanel: document.querySelector('#loginPanel'),
+        workspace: document.querySelector('#workspace'),
+        tokenInput: document.querySelector('#tokenInput'),
+        loadButton: document.querySelector('#loadButton'),
+        reloadButton: document.querySelector('#reloadButton'),
+        saveButton: document.querySelector('#saveButton'),
+        logoutButton: document.querySelector('#logoutButton'),
+        loginStatus: document.querySelector('#loginStatus'),
+        workspaceStatus: document.querySelector('#workspaceStatus'),
+        saveState: document.querySelector('#saveState'),
+        flowMeta: document.querySelector('#flowMeta'),
+        flowGrid: document.querySelector('#flowGrid'),
+        repoName: document.querySelector('#repoName'),
+        tokenLink: document.querySelector('#tokenLink')
+      };
+
+      const state = {
+        token: localStorage.getItem(TOKEN_STORAGE_KEY) || '',
+        data: null,
+        originalData: null,
+        sha: '',
+        loading: false,
+        saving: false
+      };
+
+      elements.repoName.textContent = REPOSITORY;
+      elements.tokenLink.href = TOKEN_URL;
+      if (state.token) elements.tokenInput.value = state.token;
+
+      function showStatus(target, type, message, visible = true) {
+        target.className = `status ${type}${visible ? ' is-visible' : ''}`;
+        target.innerHTML = message;
+      }
+
+      function hideStatus(target) {
+        target.className = 'status';
+        target.textContent = '';
+      }
+
+      function authHeaders(token, includeJson = false) {
+        return {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${token}`,
+          'X-GitHub-Api-Version': '2022-11-28',
+          ...(includeJson ? { 'Content-Type': 'application/json' } : {})
+        };
+      }
+
+      function decodeBase64Utf8(value) {
+        const binary = atob(value.replace(/\n/g, ''));
+        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      }
+
+      function encodeBase64Utf8(value) {
+        const bytes = new TextEncoder().encode(value);
+        let binary = '';
+        for (let index = 0; index < bytes.length; index += 0x8000) {
+          binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
+        }
+        return btoa(binary);
+      }
+
+      function cloneData(data) {
+        return JSON.parse(JSON.stringify(data));
+      }
+
+      function findRole(stageIndex, roleIndex) {
+        return state.data?.stages?.[stageIndex]?.roles?.[roleIndex];
+      }
+
+      function changedRoles() {
+        if (!state.data || !state.originalData) return [];
+        const changes = [];
+        state.data.stages.forEach((stage, stageIndex) => {
+          (stage.roles || []).forEach((role, roleIndex) => {
+            const original = state.originalData.stages?.[stageIndex]?.roles?.[roleIndex];
+            if (!original || original.agent !== role.agent || original.model !== role.model) changes.push(role);
+          });
+        });
+        return changes;
+      }
+
+      function render() {
+        const stages = Array.isArray(state.data?.stages) ? state.data.stages : [];
+        elements.flowGrid.style.setProperty('--stage-count', Math.max(stages.length, 1));
+        elements.flowGrid.innerHTML = '';
+        elements.flowMeta.textContent = stages.length ? `${stages.length} 个环节` : '暂无环节';
+
+        stages.forEach((stage, stageIndex) => {
+          const stageElement = document.createElement('article');
+          stageElement.className = 'stage';
+          const isFixed = !Array.isArray(stage.roles) || stage.roles.length === 0;
+          stageElement.innerHTML = `
+            <div class="stage-header${isFixed ? ' is-fixed' : ''}">
+              <div class="stage-number">${String(stageIndex + 1).padStart(2, '0')}</div>
+              <div class="stage-name"></div>
+              ${stage.note ? '<div class="stage-note"></div>' : ''}
+            </div>
+            <div class="stage-body"></div>
+          `;
+          stageElement.querySelector('.stage-name').textContent = stage.name || '';
+          if (stage.note) stageElement.querySelector('.stage-note').textContent = stage.note;
+          const body = stageElement.querySelector('.stage-body');
+
+          if (isFixed) {
+            const fixedNode = document.createElement('div');
+            fixedNode.className = 'fixed-node';
+            fixedNode.innerHTML = '<div class="fixed-node-label"></div>';
+            fixedNode.querySelector('.fixed-node-label').textContent = stage.name || '';
+            body.appendChild(fixedNode);
+          } else {
+            stage.roles.forEach((role, roleIndex) => body.appendChild(renderRole(role, stageIndex, roleIndex)));
+          }
+          elements.flowGrid.appendChild(stageElement);
+        });
+        updateSaveState();
+      }
+
+      function renderRole(role, stageIndex, roleIndex) {
+        const card = document.createElement('div');
+        card.className = 'role-card';
+        card.dataset.stageIndex = stageIndex;
+        card.dataset.roleIndex = roleIndex;
+        card.innerHTML = `
+          <div class="role-card-head">
+            <div class="role-name"></div>
+            <span class="changed-badge">已修改</span>
+          </div>
+          <div class="control-group">
+            <label class="control-label">agent</label>
+            <select class="agent-select" aria-label="agent"></select>
+          </div>
+          <div class="control-group">
+            <span class="control-label">model</span>
+            <div class="model-control"></div>
+          </div>
+          ${role.note ? '<div class="stage-note role-note"></div>' : ''}
+        `;
+        card.querySelector('.role-name').textContent = role.name || '';
+        if (role.note) card.querySelector('.role-note').textContent = role.note;
+
+        const agentSelect = card.querySelector('.agent-select');
+        Object.keys(state.data.models || {}).forEach(agent => {
+          const option = document.createElement('option');
+          option.value = agent;
+          option.textContent = agent;
+          agentSelect.appendChild(option);
+        });
+        agentSelect.value = role.agent;
+        agentSelect.addEventListener('change', () => {
+          const currentRole = findRole(stageIndex, roleIndex);
+          const models = state.data.models?.[agentSelect.value] || [];
+          currentRole.agent = agentSelect.value;
+          currentRole.model = models[0] || '';
+          updateRoleModel(card, currentRole, stageIndex, roleIndex);
+          updateSaveState();
+        });
+
+        updateRoleModel(card, role, stageIndex, roleIndex);
+        return card;
+      }
+
+      function updateRoleModel(card, role, stageIndex, roleIndex) {
+        const container = card.querySelector('.model-control');
+        const models = state.data.models?.[role.agent] || [];
+        container.innerHTML = '';
+        if (models.length <= 1) {
+          const modelStatic = document.createElement('div');
+          modelStatic.className = 'model-static';
+          modelStatic.textContent = models[0] || role.model || '';
+          container.appendChild(modelStatic);
+        } else {
+          const modelSelect = document.createElement('select');
+          modelSelect.className = 'model-select';
+          modelSelect.setAttribute('aria-label', 'model');
+          models.forEach(model => {
+            const option = document.createElement('option');
+            option.value = model;
+            option.textContent = model;
+            modelSelect.appendChild(option);
+          });
+          modelSelect.value = role.model;
+          if (!modelSelect.value) modelSelect.value = models[0];
+          modelSelect.addEventListener('change', () => {
+            const currentRole = findRole(stageIndex, roleIndex);
+            currentRole.model = modelSelect.value;
+            updateSaveState();
+          });
+          container.appendChild(modelSelect);
+        }
+        card.classList.toggle('is-changed', isRoleChanged(stageIndex, roleIndex));
+      }
+
+      function isRoleChanged(stageIndex, roleIndex) {
+        const role = findRole(stageIndex, roleIndex);
+        const original = state.originalData?.stages?.[stageIndex]?.roles?.[roleIndex];
+        return Boolean(role && original && (role.agent !== original.agent || role.model !== original.model));
+      }
+
+      function updateSaveState() {
+        const changes = changedRoles();
+        elements.saveButton.disabled = state.saving || state.loading || changes.length === 0;
+        elements.saveState.textContent = changes.length ? `${changes.length} 个角色有改动` : '没有待保存改动';
+        document.querySelectorAll('.role-card').forEach(card => {
+          card.classList.toggle('is-changed', isRoleChanged(Number(card.dataset.stageIndex), Number(card.dataset.roleIndex)));
+        });
+      }
+
+      function setWorkspaceVisible(visible) {
+        elements.loginPanel.hidden = visible;
+        elements.workspace.classList.toggle('is-visible', visible);
+        elements.logoutButton.hidden = !visible;
+      }
+
+      async function readFlow() {
+        const response = await fetch(API_URL, { headers: authHeaders(state.token) });
+        if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
+        const payload = await response.json();
+        const text = decodeBase64Utf8(payload.content || '');
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.stages) || !data.models || typeof data.models !== 'object') throw new Error('配置格式不正确');
+        state.data = data;
+        state.originalData = cloneData(data);
+        state.sha = payload.sha || '';
+      }
+
+      function tokenCreateLink() {
+        return `<a href="${TOKEN_URL}" target="_blank" rel="noreferrer">创建新 token</a>`;
+      }
+
+      function errorMessage(error, action) {
+        if (error?.status === 401) return `token 无效或已过期。${tokenCreateLink()} 后粘贴新 token，再${action}。`;
+        if (error?.status === 403) return 'token 没有 DanaSkill 的写入权限，请在 token 设置里只选 DanaSkill 并授予 Contents 写入权限，然后重试。';
+        if (error?.status === 404) return '找不到配置文件或仓库，请确认 token 已授权 DanaSkill。';
+        if (error?.status === 409) return '文件在别处被改过。请重新载入最新内容，再确认一次改动。';
+        if (error?.status === 422) return 'GitHub 拒绝了这次提交，请检查配置内容后重试。';
+        if (error?.message === '配置格式不正确') return error.message;
+        return `网络失败，请检查连接后重试。${action === '载入' ? '可以重新载入。' : '可以再次点击生效。'}`;
+      }
+
+      async function loadConfig() {
+        const token = elements.tokenInput.value.trim();
+        if (!token) {
+          showStatus(elements.loginStatus, 'warning', '请先粘贴 token。');
+          elements.tokenInput.focus();
+          return;
+        }
+        state.token = token;
+        localStorage.setItem(TOKEN_STORAGE_KEY, token);
+        state.loading = true;
+        elements.loadButton.disabled = true;
+        showStatus(elements.loginStatus, 'info', '<span class="loading"><span class="spinner" aria-hidden="true"></span>正在载入</span>');
+        try {
+          await readFlow();
+          setWorkspaceVisible(true);
+          hideStatus(elements.loginStatus);
+          hideStatus(elements.workspaceStatus);
+          render();
+        } catch (error) {
+          showStatus(elements.loginStatus, 'error', errorMessage(error, '载入'));
+        } finally {
+          state.loading = false;
+          elements.loadButton.disabled = false;
+          updateSaveState();
+        }
+      }
+
+      async function reloadConfig() {
+        state.loading = true;
+        elements.reloadButton.disabled = true;
+        elements.saveButton.disabled = true;
+        showStatus(elements.workspaceStatus, 'info', '<span class="loading"><span class="spinner" aria-hidden="true"></span>正在重新载入</span>');
+        try {
+          await readFlow();
+          render();
+          hideStatus(elements.workspaceStatus);
+        } catch (error) {
+          showStatus(elements.workspaceStatus, 'error', `${errorMessage(error, '载入')} <button class="button button-quiet" type="button" id="retryLoadButton">重试</button>`);
+          document.querySelector('#retryLoadButton')?.addEventListener('click', reloadConfig);
+        } finally {
+          state.loading = false;
+          elements.reloadButton.disabled = false;
+          updateSaveState();
+        }
+      }
+
+      function commitMessage(changes) {
+        const summary = changes.map(role => `${role.name} 改用 ${role.agent}/${role.model}`).join('，');
+        return `chore(dev-flow): ${summary}`;
+      }
+
+      async function saveConfig() {
+        const changes = changedRoles();
+        if (!changes.length || state.saving) return;
+        state.saving = true;
+        elements.saveButton.disabled = true;
+        showStatus(elements.workspaceStatus, 'info', '<span class="loading"><span class="spinner" aria-hidden="true"></span>正在提交</span>');
+        try {
+          const content = JSON.stringify(state.data, null, 2) + '\n';
+          const response = await fetch(API_URL, {
+            method: 'PUT',
+            headers: authHeaders(state.token, true),
+            body: JSON.stringify({ message: commitMessage(changes), content: encodeBase64Utf8(content), sha: state.sha })
+          });
+          if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
+          const payload = await response.json();
+          state.originalData = cloneData(state.data);
+          state.sha = payload.content?.sha || payload.commit?.sha || state.sha;
+          const commitUrl = payload.commit?.html_url || payload.content?.html_url;
+          const link = commitUrl ? ` <a href="${commitUrl}" target="_blank" rel="noreferrer">查看提交</a>` : '';
+          showStatus(elements.workspaceStatus, 'success', `已生效。${link}`);
+        } catch (error) {
+          showStatus(elements.workspaceStatus, 'error', `${errorMessage(error, '生效')} ${error?.status === 409 ? '<button class="button button-quiet" type="button" id="retryConflictButton">重新载入</button>' : '<button class="button button-quiet" type="button" id="retrySaveButton">重试</button>'}`);
+          document.querySelector('#retryConflictButton')?.addEventListener('click', reloadConfig);
+          document.querySelector('#retrySaveButton')?.addEventListener('click', saveConfig);
+        } finally {
+          state.saving = false;
+          updateSaveState();
+        }
+      }
+
+      function logout() {
+        localStorage.removeItem(TOKEN_STORAGE_KEY);
+        state.token = '';
+        state.data = null;
+        state.originalData = null;
+        state.sha = '';
+        elements.tokenInput.value = '';
+        elements.flowGrid.innerHTML = '';
+        hideStatus(elements.workspaceStatus);
+        hideStatus(elements.loginStatus);
+        setWorkspaceVisible(false);
+      }
+
+      elements.loadButton.addEventListener('click', loadConfig);
+      elements.tokenInput.addEventListener('keydown', event => { if (event.key === 'Enter') loadConfig(); });
+      elements.reloadButton.addEventListener('click', reloadConfig);
+      elements.saveButton.addEventListener('click', saveConfig);
+      elements.logoutButton.addEventListener('click', logout);
+    })();
+  </script>
+</body>
+</html>
