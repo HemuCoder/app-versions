@@ -4,677 +4,166 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>dev-flow 配置</title>
-  <style>
-    :root {
-      --canvas: #f8faf9;
-      --chrome: #eff3f1;
-      --panel: #ffffff;
-      --panel-subtle: #f7f9f8;
-      --panel-muted: #eef2f0;
-      --ink: #121917;
-      --ink-body: #26322f;
-      --ink-muted: #54635f;
-      --ink-faint: #667571;
-      --line: #e9eeeb;
-      --line-strong: #c8d3ce;
-      --control-line: #7e8e88;
-      --pine: #2c6a5b;
-      --pine-hover: #23574a;
-      --pine-soft: #e2f1ed;
-      --pine-ink: #184338;
-      --sprout: #9bd869;
-      --sprout-hover: #8ccb58;
-      --sprout-ink: #13260e;
-      --success-soft: #e3f3e9;
-      --success-ink: #18633c;
-      --warning-soft: #fdf1e2;
-      --warning-ink: #864c0e;
-      --danger-soft: #fbeceb;
-      --danger-ink: #9e2827;
-      --danger-accent: #c2413b;
-      --info-soft: #e7f1fa;
-      --info-ink: #1d5987;
-      --radius-control: .5rem;
-      --radius-inner: .6875rem;
-      --radius-card: .9375rem;
-      --shadow: 0 6px 18px rgba(25, 54, 46, .06);
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; }
-    body {
-      background: var(--canvas);
-      color: var(--ink-body);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    button, input, select { font: inherit; }
-    button, select { cursor: pointer; }
-    button:disabled, select:disabled { cursor: not-allowed; }
-    a { color: var(--pine); }
-    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
-    .topbar {
-      min-height: 68px;
-      padding: 0 32px;
-      background: var(--panel);
-      border-bottom: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-    .brand { min-width: 0; }
-    .brand-title { margin: 0; font-size: 17px; font-weight: 650; color: var(--ink); letter-spacing: -.01em; }
-    .topbar-actions { display: flex; align-items: center; gap: 12px; }
-    .repo-name { color: var(--ink-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
-    .main { width: min(100%, 1440px); margin: 0 auto; padding: 28px 32px 40px; flex: 1; }
-    .login-panel {
-      width: min(520px, 100%); margin: 8vh auto 0; padding: 28px;
-      background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow);
-    }
-    .login-panel h1 { margin: 0 0 20px; color: var(--ink); font-size: 28px; font-weight: 500; letter-spacing: -.02em; }
-    .login-panel p { color: var(--ink-muted); }
-    .field-label { display: block; margin-bottom: 7px; color: var(--ink-body); font-size: 13px; font-weight: 600; }
-    .token-row { display: flex; gap: 8px; }
-    .token-row input { flex: 1; min-width: 0; }
-    input, select {
-      min-height: 36px; width: 100%; padding: 7px 10px; border: 1px solid var(--control-line); border-radius: var(--radius-control);
-      background: var(--panel); color: var(--ink); outline: none;
-    }
-    input:focus, select:focus { border-color: var(--pine); box-shadow: 0 0 0 3px rgba(44, 106, 91, .14); }
-    input[type="password"] { letter-spacing: .04em; }
-    .help { margin: 10px 0 0; color: var(--ink-muted); font-size: 12px; }
-    .help a { font-weight: 500; }
-    .token-help { margin: 12px 0 0; }
-    .button {
-      min-height: 36px; border: 1px solid transparent; border-radius: var(--radius-control); padding: 7px 14px;
-      font-weight: 600; transition: border-color .16s ease, color .16s ease;
-      white-space: nowrap;
-    }
-    .button-primary { background: var(--sprout); color: var(--sprout-ink); }
-    .button-primary:hover:not(:disabled) { background: var(--sprout-hover); }
-    .button-primary:disabled { background: var(--panel-muted); border-color: var(--line); color: var(--ink-faint); opacity: 1; }
-    .button-secondary { background: transparent; border-color: transparent; color: var(--ink-muted); }
-    .button-secondary:hover:not(:disabled) { background: var(--panel-subtle); border-color: var(--line); color: var(--pine-ink); }
-    .button-quiet { background: transparent; border-color: transparent; color: var(--pine); padding-inline: 8px; }
-    .button-quiet:hover:not(:disabled) { background: var(--pine-soft); }
-    .button:disabled { opacity: .62; }
-    .status {
-      margin-top: 16px; padding: 11px 13px; border-radius: var(--radius-inner); font-size: 13px; display: none;
-    }
-    .status.is-visible { display: block; }
-    .status.info { background: var(--info-soft); color: var(--info-ink); }
-    .status.success { background: var(--success-soft); color: var(--success-ink); }
-    .status.warning { background: var(--warning-soft); color: var(--warning-ink); }
-    .status.error { background: var(--danger-soft); color: var(--danger-ink); }
-    .status a { color: inherit; font-weight: 600; }
-    .loading { display: inline-flex; align-items: center; gap: 8px; }
-    .spinner { width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
-
-    .workspace { display: none; }
-    .workspace.is-visible { display: block; }
-    .page-heading { display: flex; justify-content: flex-end; align-items: center; gap: 24px; margin-bottom: 14px; }
-    .heading-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
-    .save-state { color: var(--pine-ink); font-size: 12px; font-weight: 600; }
-    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); }
-    .flow-panel { padding: 16px 18px 18px; overflow: hidden; }
-    .flow-scroll { overflow-x: auto; overflow-y: visible; padding-bottom: 8px; }
-    .flow-grid {
-      --stage-count: 1;
-      min-width: max(100%, calc(var(--stage-count) * 154px + (var(--stage-count) - 1) * 22px));
-      display: grid; grid-template-columns: repeat(var(--stage-count), minmax(0, 1fr)); column-gap: 22px; align-items: start;
-      position: relative;
-    }
-    .stage { min-width: 0; position: relative; }
-    .stage:not(:last-child)::after {
-      content: ""; position: absolute; z-index: 0; right: -22px; top: 40px; width: 22px; height: 2px; background: var(--pine);
-    }
-    .stage:not(:last-child)::before {
-      content: ""; position: absolute; z-index: 1; right: -22px; top: 35px; width: 10px; height: 10px; border-top: 2px solid var(--pine); border-right: 2px solid var(--pine); transform: rotate(45deg);
-    }
-    .stage-header { height: 76px; padding: 10px 11px; background: var(--panel-subtle); border: 1px solid var(--line); border-radius: var(--radius-inner); position: relative; z-index: 2; overflow: hidden; }
-    .stage-header.is-fixed { background: var(--panel); border-color: var(--line-strong); }
-    .stage-header.is-fixed .stage-name { white-space: nowrap; }
-    .stage-number { color: var(--ink-faint); font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .stage-name { margin-top: 5px; color: var(--ink); font-weight: 600; line-height: 1.3; word-break: break-word; }
-    .stage-note { margin-top: 4px; color: var(--ink-muted); font-size: 12px; line-height: 1.35; }
-    .stage-body { display: grid; gap: 10px; padding-top: 10px; }
-    .role-card { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-inner); background: var(--panel); transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease; }
-    .role-card.is-changed { border-color: var(--pine); background: #fbfefd; box-shadow: 0 0 0 3px rgba(44, 106, 91, .09); }
-    .role-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 7px; margin-bottom: 9px; }
-    .role-name { color: var(--ink); font-weight: 600; line-height: 1.3; word-break: break-word; }
-    .changed-badge { display: none; flex: 0 0 auto; padding: 2px 6px; border-radius: var(--radius-pill, 999px); background: var(--pine-soft); color: var(--pine-ink); font-size: 11px; }
-    .role-card.is-changed .changed-badge { display: inline-block; }
-    .control-group + .control-group { margin-top: 8px; }
-    .control-label { display: block; margin-bottom: 4px; color: var(--ink-faint); font-size: 11px; }
-    .select-wrap { position: relative; min-width: 0; }
-    .select-wrap select { appearance: none; -webkit-appearance: none; min-height: 40px; padding: 7px 36px 7px 10px; font-size: 12px; }
-    .select-wrap select option { color: var(--ink-body); }
-    .select-chevron { position: absolute; z-index: 2; top: 50%; right: 12px; width: 12px; height: 12px; transform: translateY(-50%); color: var(--ink-muted); pointer-events: none; }
-    .select-chevron path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
-    .model-select-wrap select { color: transparent; }
-    .model-current { position: absolute; z-index: 1; inset: 0; display: flex; flex-wrap: wrap; align-content: center; align-items: center; padding: 7px 36px 7px 10px; color: var(--ink-body); font-size: 12px; line-height: 16px; pointer-events: none; }
-    .model-part { white-space: nowrap; }
-    .empty-roles { padding: 14px 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-inner); color: var(--ink-muted); font-size: 12px; }
-    .workspace-status { margin: 0 0 14px; }
-    @media (max-width: 900px) {
-      .topbar { padding: 0 20px; }
-      .main { padding: 22px 20px 32px; }
-      .page-heading { align-items: flex-start; }
-      .heading-actions { justify-content: flex-start; }
-      .flow-panel { padding: 16px; }
-      .flow-grid { min-width: calc(var(--stage-count) * 174px + (var(--stage-count) - 1) * 24px); grid-template-columns: repeat(var(--stage-count), minmax(150px, 1fr)); column-gap: 24px; }
-      .stage:not(:last-child)::after { right: -24px; width: 24px; }
-      .stage:not(:last-child)::before { right: -24px; }
-    }
-    @media (max-width: 560px) {
-      .topbar { min-height: 60px; padding: 0 16px; }
-      .repo-name { display: none; }
-      .main { padding: 18px 14px 28px; }
-      .login-panel { margin-top: 5vh; padding: 20px; }
-      .topbar-actions { gap: 2px; }
-      .token-row { display: block; }
-      .token-row .button { width: 100%; margin-top: 8px; }
-    }
-  </style>
+  <title>dev-flow · 工作流模型配置</title>
+  <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <div class="brand">
-        <p class="brand-title">dev-flow</p>
-      </div>
+      <nav class="breadcrumbs" aria-label="面包屑导航">
+        <a class="crumb-home" href="https://github.com/HemuCoder/DanaSkill" target="_blank" rel="noreferrer">
+          <svg class="icon-14" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2.5 6.8 8 2.25l5.5 4.55v6.2a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V6.8Z"/>
+            <path d="M6.25 14v-4h3.5v4"/>
+          </svg>
+          <span>DanaSkill</span>
+        </a>
+        <svg class="crumb-sep" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="m4.5 2.5 3.5 3.5-3.5 3.5"/>
+        </svg>
+        <span class="crumb-current">Workflows <span class="crumb-slash">/</span> <strong>dev-flow</strong></span>
+      </nav>
+
       <div class="topbar-actions">
-        <span class="repo-name" id="repoName"></span>
-        <button class="button button-quiet" id="logoutButton" type="button" hidden>退出</button>
+        <a class="file-pill" id="fileLink" target="_blank" rel="noreferrer" title="在 GitHub 查看配置文件">
+          <svg class="icon-13" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M4.75 2.25h4.5l3 3v8.5a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-10.5a1 1 0 0 1 1-1Z"/>
+            <path d="M9 2.5v3h3"/>
+          </svg>
+          <span>HemuCoder/DanaSkill · dev-flow/flow.json</span>
+        </a>
+        <button class="pill-btn pill-btn-ghost" id="logoutButton" type="button" hidden>
+          <svg class="icon-13" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M6.25 2.75h-2.5a1 1 0 0 0-1 1v8.5a1 1 0 0 0 1 1h2.5"/>
+            <path d="M10.5 11.25 13.75 8 10.5 4.75"/>
+            <path d="M6.5 8h7"/>
+          </svg>
+          <span>退出</span>
+        </button>
       </div>
     </header>
 
-    <main class="main">
-      <section class="login-panel" id="loginPanel" aria-labelledby="loginTitle">
+    <section class="login-stage" id="loginPanel" aria-labelledby="loginTitle">
+      <div class="login-card">
+        <div class="login-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20">
+            <rect x="2.5" y="3.5" width="5.5" height="5.5" rx="1.5"/>
+            <rect x="12" y="3.5" width="5.5" height="5.5" rx="1.5"/>
+            <rect x="12" y="11" width="5.5" height="5.5" rx="1.5"/>
+            <path d="M8 6.25h4M9.75 6.25v5.5a2 2 0 0 0 2 2h.25"/>
+          </svg>
+        </div>
         <h1 id="loginTitle">连接 GitHub</h1>
+        <p class="login-subtitle">读取并配置 <code>HemuCoder/DanaSkill</code> 中 dev-flow 各环节角色的 Agent 与模型。</p>
+
         <label class="field-label" for="tokenInput">Personal access token</label>
         <div class="token-row">
-          <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
-          <button class="button button-primary" id="loadButton" type="button">载入配置</button>
+          <div class="input-wrap">
+            <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+          </div>
+          <button class="pill-btn pill-btn-primary" id="loadButton" type="button">载入配置</button>
         </div>
-        <p class="help token-help"><a id="tokenLink" target="_blank" rel="noreferrer">创建 fine-grained token</a>，仓库只选 DanaSkill。</p>
-        <div class="status" id="loginStatus" role="status" aria-live="polite"></div>
-      </section>
+        <p class="token-help">
+          <a id="tokenLink" target="_blank" rel="noreferrer">创建 fine-grained token ↗</a>，仓库只选 <strong>DanaSkill</strong>（授予 Contents 读写权限）。
+        </p>
 
-      <section class="workspace" id="workspace">
-        <div class="page-heading">
-          <div class="heading-actions">
-            <span class="save-state" id="saveState" aria-live="polite"></span>
-            <button class="button button-secondary" id="reloadButton" type="button">重新载入</button>
-            <button class="button button-primary" id="saveButton" type="button" disabled>生效</button>
+        <div class="login-status" id="loginStatus" role="status" aria-live="polite" hidden></div>
+      </div>
+    </section>
+
+    <main class="workspace" id="workspace" hidden>
+      <div class="workflow-header">
+        <div class="workflow-title-block">
+          <div class="workflow-title-row">
+            <h1 class="workflow-title">dev-flow</h1>
+            <span class="state-badge is-synced" id="headerBadge">
+              <span class="state-dot" aria-hidden="true"></span>
+              <span id="headerBadgeText">已同步</span>
+            </span>
+          </div>
+          <p class="workflow-subtitle" id="workflowMeta"></p>
+        </div>
+
+        <div class="workflow-actions">
+          <button class="pill-btn pill-btn-ghost" id="resetButton" type="button" hidden>还原改动</button>
+          <a class="pill-btn pill-btn-outline" id="historyLink" target="_blank" rel="noreferrer">
+            <svg class="icon-14" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5"/>
+              <path d="M8 5v3.25l2.25 1.25"/>
+            </svg>
+            <span>提交记录</span>
+          </a>
+          <button class="pill-btn pill-btn-outline" id="reloadButton" type="button">
+            <svg class="icon-14" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M13.25 8a5.25 5.25 0 1 1-1.4-3.58"/>
+              <path d="M13.25 2.75v2.5h-2.5"/>
+            </svg>
+            <span>重新载入</span>
+          </button>
+          <button class="pill-btn pill-btn-primary" id="saveButton" type="button" disabled>生效</button>
+        </div>
+      </div>
+
+      <section class="canvas-shell" aria-label="dev-flow 工作流画布">
+        <div class="canvas-toolbar">
+          <div class="segmented-tabs" role="tablist" aria-label="视图切换">
+            <button class="seg-tab is-active" id="tabCanvas" role="tab" aria-selected="true" type="button">画布</button>
+            <button class="seg-tab" id="tabJson" role="tab" aria-selected="false" type="button">flow.json</button>
+          </div>
+          <div class="sha-chip" id="shaChip" aria-live="polite"></div>
+        </div>
+
+        <div class="canvas-viewport" id="canvasViewport">
+          <div class="canvas-stage" id="canvasStage">
+            <svg class="wires-layer" id="wiresLayer" aria-hidden="true"></svg>
+            <div class="dag-row" id="flowGrid"></div>
           </div>
         </div>
-        <div class="workspace-status status" id="workspaceStatus" role="status" aria-live="polite"></div>
-        <section class="panel flow-panel" aria-label="dev-flow 流程">
-          <div class="flow-scroll">
-            <div class="flow-grid" id="flowGrid"></div>
+
+        <div class="json-panel" id="jsonPanel" hidden>
+          <div class="json-panel-bar">
+            <span class="json-file-path">dev-flow/flow.json</span>
+            <span class="json-commit-preview" id="jsonCommitPreview"></span>
           </div>
-        </section>
+          <pre class="json-code" id="jsonCode"></pre>
+        </div>
+
+        <div class="zoom-controls" id="zoomControls" aria-label="画布缩放">
+          <button class="zoom-btn" id="zoomOutButton" type="button" title="缩小" aria-label="缩小">
+            <svg class="icon-13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 8h8.5"/></svg>
+          </button>
+          <button class="zoom-readout" id="zoomResetButton" type="button" title="重置为 100%">100%</button>
+          <button class="zoom-btn" id="zoomInButton" type="button" title="放大" aria-label="放大">
+            <svg class="icon-13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.75v8.5M3.75 8h8.5"/></svg>
+          </button>
+          <span class="zoom-divider" aria-hidden="true"></span>
+          <button class="zoom-btn" id="zoomFitButton" type="button" title="适应画布" aria-label="适应画布">
+            <svg class="icon-13" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2.75 5.75v-3h3M10.25 2.75h3v3M13.25 10.25v3h-3M5.75 13.25h-3v-3"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="status-dock" id="workspaceStatus" role="status" aria-live="polite"></div>
       </section>
     </main>
   </div>
 
-  <script>
-    (() => {
-      'use strict';
+  <div class="picker-popover" id="pickerPopover" role="dialog" aria-label="选择 Agent 与模型" hidden>
+    <div class="picker-header">
+      <div class="picker-search-wrap">
+        <svg class="picker-search-icon" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="7.25" cy="7.25" r="4.5"/>
+          <path d="m10.75 10.75 2.75 2.75"/>
+        </svg>
+        <input class="picker-search" id="pickerSearch" type="text" autocomplete="off" spellcheck="false" placeholder="搜索 agent 或模型…">
+        <kbd class="picker-kbd">/</kbd>
+      </div>
+      <div class="picker-agents" id="pickerAgents"></div>
+    </div>
+    <div class="picker-list" id="pickerList" role="listbox"></div>
+  </div>
 
-      const REPOSITORY = 'HemuCoder/DanaSkill';
-      const FILE_PATH = 'dev-flow/flow.json';
-      const API_URL = `https://api.github.com/repos/${REPOSITORY}/contents/${FILE_PATH}`;
-      const TOKEN_STORAGE_KEY = 'dev-flow.github-token';
-      const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new?name=dev-flow%20%E9%85%8D%E7%BD%AE&description=%E6%9B%B4%E6%96%B0%20DanaSkill%20%E7%9A%84%20dev-flow%20%E9%85%8D%E7%BD%AE&target_name=HemuCoder&expires_in=366&contents=write';
-      const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
-
-      const elements = {
-        loginPanel: document.querySelector('#loginPanel'),
-        workspace: document.querySelector('#workspace'),
-        tokenInput: document.querySelector('#tokenInput'),
-        loadButton: document.querySelector('#loadButton'),
-        reloadButton: document.querySelector('#reloadButton'),
-        saveButton: document.querySelector('#saveButton'),
-        logoutButton: document.querySelector('#logoutButton'),
-        loginStatus: document.querySelector('#loginStatus'),
-        workspaceStatus: document.querySelector('#workspaceStatus'),
-        saveState: document.querySelector('#saveState'),
-        flowGrid: document.querySelector('#flowGrid'),
-        repoName: document.querySelector('#repoName'),
-        tokenLink: document.querySelector('#tokenLink')
-      };
-
-      const state = {
-        token: typeof storedToken === 'string' ? storedToken : '',
-        data: null,
-        originalData: null,
-        sha: '',
-        loading: false,
-        saving: false
-      };
-
-      elements.repoName.textContent = REPOSITORY;
-      elements.tokenLink.href = TOKEN_URL;
-      if (state.token) elements.tokenInput.value = state.token;
-
-      function showStatus(target, type, message, visible = true) {
-        target.className = `status ${type}${visible ? ' is-visible' : ''}`;
-        target.innerHTML = message;
-      }
-
-      function hideStatus(target) {
-        target.className = 'status';
-        target.textContent = '';
-      }
-
-      function authHeaders(token, includeJson = false) {
-        return {
-          Accept: 'application/vnd.github+json',
-          Authorization: `Bearer ${token}`,
-          'X-GitHub-Api-Version': '2022-11-28',
-          ...(includeJson ? { 'Content-Type': 'application/json' } : {})
-        };
-      }
-
-      function decodeBase64Utf8(value) {
-        const binary = atob(value.replace(/\n/g, ''));
-        const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
-        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-      }
-
-      function encodeBase64Utf8(value) {
-        const bytes = new TextEncoder().encode(value);
-        let binary = '';
-        for (let index = 0; index < bytes.length; index += 0x8000) {
-          binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
-        }
-        return btoa(binary);
-      }
-
-      function cloneData(data) {
-        return JSON.parse(JSON.stringify(data));
-      }
-
-      function findRole(stageIndex, roleIndex) {
-        return state.data.stages[stageIndex].roles[roleIndex];
-      }
-
-      function changedRoles() {
-        const changes = [];
-        state.data.stages.forEach((stage, stageIndex) => {
-          stageRoles(stage).forEach((role, roleIndex) => {
-            const original = state.originalData.stages[stageIndex].roles[roleIndex];
-            if (original.agent !== role.agent || original.model !== role.model) changes.push(role);
-          });
-        });
-        return changes;
-      }
-
-      function changedRoleValues() {
-        const changes = [];
-        state.data.stages.forEach((stage, stageIndex) => {
-          stageRoles(stage).forEach((role, roleIndex) => {
-            const original = state.originalData.stages[stageIndex].roles[roleIndex];
-            if (original.agent !== role.agent || original.model !== role.model) {
-              changes.push({ stageIndex, roleIndex, agent: role.agent, model: role.model });
-            }
-          });
-        });
-        return changes;
-      }
-
-      function stageWeight(stage) {
-        const roles = stageRoles(stage);
-        if (!roles.length) return Math.max(0.88, Math.min(1.1, stage.name.length / 6));
-        const models = Object.values(state.data.models).flat();
-        const longestModel = models.reduce((longest, model) => Math.max(longest, String(model).length), 0);
-        const longestRole = roles.reduce((longest, role) => Math.max(longest, role.name.length), 0);
-        return Math.max(1.35, Math.min(2.05, Math.max(longestModel / 22, longestRole / 10)));
-      }
-
-      function render() {
-        const stages = state.data.stages;
-        elements.flowGrid.style.setProperty('--stage-count', Math.max(stages.length, 1));
-        elements.flowGrid.style.gridTemplateColumns = stages.length ? stages.map(stage => `${stageWeight(stage)}fr`).join(' ') : '1fr';
-        elements.flowGrid.innerHTML = '';
-
-        stages.forEach((stage, stageIndex) => {
-          const stageElement = document.createElement('article');
-          stageElement.className = 'stage';
-          const roles = stageRoles(stage);
-          const isFixed = roles.length === 0;
-          stageElement.innerHTML = `
-            <div class="stage-header${isFixed ? ' is-fixed' : ''}">
-              <div class="stage-number">${String(stageIndex + 1).padStart(2, '0')}</div>
-              <div class="stage-name"></div>
-              ${stage.note ? '<div class="stage-note"></div>' : ''}
-            </div>
-            <div class="stage-body"></div>
-          `;
-          stageElement.querySelector('.stage-name').textContent = stage.name;
-          if (stage.note) stageElement.querySelector('.stage-note').textContent = stage.note;
-          const body = stageElement.querySelector('.stage-body');
-
-          if (!isFixed) {
-            roles.forEach((role, roleIndex) => body.appendChild(renderRole(role, stageIndex, roleIndex)));
-          }
-          elements.flowGrid.appendChild(stageElement);
-        });
-        updateSaveState();
-      }
-
-      function renderRole(role, stageIndex, roleIndex) {
-        const card = document.createElement('div');
-        card.className = 'role-card';
-        card.dataset.stageIndex = stageIndex;
-        card.dataset.roleIndex = roleIndex;
-        card.innerHTML = `
-          <div class="role-card-head">
-            <div class="role-name"></div>
-            <span class="changed-badge">已修改</span>
-          </div>
-          <div class="control-group">
-            <label class="control-label">agent</label>
-            <div class="select-wrap agent-select-wrap">
-              <select class="agent-select" aria-label="agent"></select>
-              <svg class="select-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.25 4.25 6 8l3.75-3.75"></path></svg>
-            </div>
-          </div>
-          <div class="control-group">
-            <span class="control-label">model</span>
-            <div class="model-control"></div>
-          </div>
-          ${role.note ? '<div class="stage-note role-note"></div>' : ''}
-        `;
-        card.querySelector('.role-name').textContent = role.name;
-        if (role.note) card.querySelector('.role-note').textContent = role.note;
-
-        const agentSelect = card.querySelector('.agent-select');
-        Object.keys(state.data.models).forEach(agent => {
-          const option = document.createElement('option');
-          option.value = agent;
-          option.textContent = agent;
-          agentSelect.appendChild(option);
-        });
-        agentSelect.value = role.agent;
-        agentSelect.addEventListener('change', () => {
-          const currentRole = findRole(stageIndex, roleIndex);
-          const models = state.data.models[agentSelect.value];
-          currentRole.agent = agentSelect.value;
-          currentRole.model = models[0];
-          updateRoleModel(card, currentRole, stageIndex, roleIndex);
-          updateSaveState();
-        });
-
-        updateRoleModel(card, role, stageIndex, roleIndex);
-        return card;
-      }
-
-      function setModelCurrent(element, model) {
-        element.textContent = '';
-        const parts = model.split('/');
-        parts.forEach((part, index) => {
-          const segment = document.createElement('span');
-          segment.className = 'model-part';
-          segment.textContent = part + (index < parts.length - 1 ? '/' : '');
-          element.appendChild(segment);
-        });
-        const selectWrap = element.closest('.select-wrap');
-        const controlHeight = 24 + (parts.length * 16);
-        const height = `${Math.max(40, controlHeight)}px`;
-        selectWrap.style.height = height;
-        selectWrap.querySelector('select').style.height = height;
-      }
-
-      function updateRoleModel(card, role, stageIndex, roleIndex) {
-        const container = card.querySelector('.model-control');
-        const models = state.data.models[role.agent];
-        container.innerHTML = `
-          <div class="select-wrap model-select-wrap">
-            <span class="model-current" aria-hidden="true"></span>
-            <select class="model-select" aria-label="model"></select>
-            <svg class="select-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.25 4.25 6 8l3.75-3.75"></path></svg>
-          </div>
-        `;
-        const modelWrap = container.querySelector('.model-select-wrap');
-        const modelSelect = container.querySelector('.model-select');
-        const modelCurrent = container.querySelector('.model-current');
-        models.forEach(model => {
-          const option = document.createElement('option');
-          option.value = model;
-          option.textContent = model;
-          modelSelect.appendChild(option);
-        });
-        const selectedModel = models.includes(role.model) ? role.model : models[0];
-        role.model = selectedModel;
-        modelSelect.value = selectedModel;
-        setModelCurrent(modelCurrent, selectedModel);
-        modelSelect.addEventListener('change', () => {
-          const currentRole = findRole(stageIndex, roleIndex);
-          currentRole.model = modelSelect.value;
-          setModelCurrent(modelCurrent, modelSelect.value);
-          updateSaveState();
-        });
-        card.classList.toggle('is-changed', isRoleChanged(stageIndex, roleIndex));
-      }
-
-      function isRoleChanged(stageIndex, roleIndex) {
-        const role = findRole(stageIndex, roleIndex);
-        const original = state.originalData.stages[stageIndex].roles[roleIndex];
-        return role.agent !== original.agent || role.model !== original.model;
-      }
-
-      function updateSaveState() {
-        const changes = changedRoles();
-        elements.saveButton.disabled = state.saving || state.loading || changes.length === 0;
-        elements.saveState.textContent = changes.length ? `${changes.length} 个角色有改动` : '';
-        document.querySelectorAll('.role-card').forEach(card => {
-          card.classList.toggle('is-changed', isRoleChanged(Number(card.dataset.stageIndex), Number(card.dataset.roleIndex)));
-        });
-      }
-
-      function setWorkspaceVisible(visible) {
-        elements.loginPanel.hidden = visible;
-        elements.workspace.classList.toggle('is-visible', visible);
-        elements.logoutButton.hidden = !visible;
-      }
-
-      function isRecord(value) {
-        return value !== null && typeof value === 'object' && !Array.isArray(value);
-      }
-
-      function invalidFlow() {
-        throw new Error('配置格式不正确');
-      }
-
-      function validateFlow(data) {
-        if (!isRecord(data) || !Array.isArray(data.stages) || !isRecord(data.models)) invalidFlow();
-        const agents = Object.keys(data.models);
-        if (!agents.length) invalidFlow();
-        agents.forEach(agent => {
-          const models = data.models[agent];
-          if (!Array.isArray(models) || !models.length || models.some(model => typeof model !== 'string' || !model)) invalidFlow();
-        });
-        data.stages.forEach(stage => {
-          if (!isRecord(stage) || typeof stage.name !== 'string' || !stage.name) invalidFlow();
-          if (stage.note !== undefined && typeof stage.note !== 'string') invalidFlow();
-          if (stage.roles !== undefined && !Array.isArray(stage.roles)) invalidFlow();
-          const roles = stageRoles(stage);
-          roles.forEach(role => {
-            if (!isRecord(role) || typeof role.name !== 'string' || !role.name || typeof role.agent !== 'string' || typeof role.model !== 'string') invalidFlow();
-            if (!Object.prototype.hasOwnProperty.call(data.models, role.agent) || !data.models[role.agent].includes(role.model)) invalidFlow();
-            if (role.note !== undefined && typeof role.note !== 'string') invalidFlow();
-          });
-        });
-      }
-
-      function stageRoles(stage) {
-        return stage.roles === undefined ? [] : stage.roles;
-      }
-
-      async function readFlow() {
-        const response = await fetch(API_URL, { headers: authHeaders(state.token) });
-        if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
-        const payload = await response.json();
-        if (!isRecord(payload) || typeof payload.content !== 'string' || typeof payload.sha !== 'string' || !payload.sha) invalidFlow();
-        let data;
-        try {
-          const text = decodeBase64Utf8(payload.content);
-          data = JSON.parse(text);
-        } catch (error) {
-          invalidFlow();
-        }
-        validateFlow(data);
-        state.data = data;
-        state.originalData = cloneData(data);
-        state.sha = payload.sha;
-      }
-
-      function tokenCreateLink() {
-        return `<a href="${TOKEN_URL}" target="_blank" rel="noreferrer">创建新 token</a>`;
-      }
-
-      function errorMessage(error, action) {
-        const status = error && error.status;
-        if (status === 401) return `token 无效或已过期。${tokenCreateLink()} 后粘贴新 token，再${action}。`;
-        if (status === 403) return 'token 没有 DanaSkill 的写入权限，请在 token 设置里只选 DanaSkill 并授予 Contents 写入权限，然后重试。';
-        if (status === 404) return '找不到配置文件或仓库，请确认 token 已授权 DanaSkill。';
-        if (status === 409) return '文件在别处被改过。请重新载入最新内容，再确认一次改动。';
-        if (status === 422) return 'GitHub 拒绝了这次提交，请检查配置内容后重试。';
-        if (error && error.message === '配置格式不正确') return error.message;
-        return `网络失败，请检查连接后重试。${action === '载入' ? '可以重新载入。' : '可以再次点击生效。'}`;
-      }
-
-      async function loadConfig() {
-        const token = elements.tokenInput.value.trim();
-        if (!token) {
-          showStatus(elements.loginStatus, 'warning', '请先粘贴 token。');
-          elements.tokenInput.focus();
-          return;
-        }
-        state.token = token;
-        localStorage.setItem(TOKEN_STORAGE_KEY, token);
-        state.loading = true;
-        elements.loadButton.disabled = true;
-        showStatus(elements.loginStatus, 'info', '<span class="loading"><span class="spinner" aria-hidden="true"></span>正在载入</span>');
-        try {
-          await readFlow();
-          setWorkspaceVisible(true);
-          hideStatus(elements.loginStatus);
-          hideStatus(elements.workspaceStatus);
-          render();
-        } catch (error) {
-          setWorkspaceVisible(false);
-          showStatus(elements.loginStatus, 'error', errorMessage(error, '载入'));
-        } finally {
-          state.loading = false;
-          elements.loadButton.disabled = false;
-          updateSaveState();
-        }
-      }
-
-      async function reloadConfig(preserveChanges = false) {
-        const pendingChanges = preserveChanges ? changedRoleValues() : [];
-        state.loading = true;
-        elements.reloadButton.disabled = true;
-        elements.saveButton.disabled = true;
-        showStatus(elements.workspaceStatus, 'info', '<span class="loading"><span class="spinner" aria-hidden="true"></span>正在重新载入</span>');
-        try {
-          await readFlow();
-          pendingChanges.forEach(change => {
-            const stage = state.data.stages[change.stageIndex];
-            const role = stageRoles(stage)[change.roleIndex];
-            if (role) {
-              role.agent = change.agent;
-              role.model = change.model;
-            }
-          });
-          render();
-          if (preserveChanges && pendingChanges.length) {
-            showStatus(elements.workspaceStatus, 'warning', '已载入最新内容，保留未提交的改动。请再点一次生效。');
-          } else {
-            hideStatus(elements.workspaceStatus);
-          }
-        } catch (error) {
-          showStatus(elements.workspaceStatus, 'error', `${errorMessage(error, '载入')} <button class="button button-quiet" type="button" id="retryLoadButton">重试</button>`);
-          const retryButton = document.querySelector('#retryLoadButton');
-          if (retryButton) retryButton.addEventListener('click', reloadConfig);
-        } finally {
-          state.loading = false;
-          elements.reloadButton.disabled = false;
-          updateSaveState();
-        }
-      }
-
-      function commitMessage(changes) {
-        const summary = changes.map(role => `${role.name} 改用 ${role.agent}/${role.model}`).join('，');
-        return `chore(dev-flow): ${summary}`;
-      }
-
-      async function saveConfig() {
-        const changes = changedRoles();
-        if (!changes.length || state.saving) return;
-        state.saving = true;
-        elements.saveButton.disabled = true;
-        showStatus(elements.workspaceStatus, 'info', '<span class="loading"><span class="spinner" aria-hidden="true"></span>正在提交</span>');
-        try {
-          const content = JSON.stringify(state.data, null, 2) + '\n';
-          const response = await fetch(API_URL, {
-            method: 'PUT',
-            headers: authHeaders(state.token, true),
-            body: JSON.stringify({ message: commitMessage(changes), content: encodeBase64Utf8(content), sha: state.sha })
-          });
-          if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
-          const payload = await response.json();
-          state.originalData = cloneData(state.data);
-          const contentInfo = isRecord(payload.content) ? payload.content : {};
-          const commitInfo = isRecord(payload.commit) ? payload.commit : {};
-          if (typeof contentInfo.sha === 'string' && contentInfo.sha) state.sha = contentInfo.sha;
-          let commitUrl = '';
-          if (typeof commitInfo.html_url === 'string') commitUrl = commitInfo.html_url;
-          if (!commitUrl && typeof contentInfo.html_url === 'string') commitUrl = contentInfo.html_url;
-          const link = commitUrl ? ` <a href="${commitUrl}" target="_blank" rel="noreferrer">查看提交</a>` : '';
-          showStatus(elements.workspaceStatus, 'success', `已生效。${link}`);
-        } catch (error) {
-          if (error && error.status === 409) {
-            await reloadConfig(true);
-            return;
-          }
-          showStatus(elements.workspaceStatus, 'error', `${errorMessage(error, '生效')} <button class="button button-quiet" type="button" id="retrySaveButton">重试</button>`);
-          const retryButton = document.querySelector('#retrySaveButton');
-          if (retryButton) retryButton.addEventListener('click', saveConfig);
-        } finally {
-          state.saving = false;
-          updateSaveState();
-        }
-      }
-
-      function logout() {
-        localStorage.removeItem(TOKEN_STORAGE_KEY);
-        state.token = '';
-        state.data = null;
-        state.originalData = null;
-        state.sha = '';
-        elements.tokenInput.value = '';
-        elements.flowGrid.innerHTML = '';
-        hideStatus(elements.workspaceStatus);
-        hideStatus(elements.loginStatus);
-        setWorkspaceVisible(false);
-      }
-
-      elements.loadButton.addEventListener('click', loadConfig);
-      elements.tokenInput.addEventListener('keydown', event => { if (event.key === 'Enter') loadConfig(); });
-      elements.reloadButton.addEventListener('click', reloadConfig);
-      elements.saveButton.addEventListener('click', saveConfig);
-      elements.logoutButton.addEventListener('click', logout);
-      if (state.token) loadConfig();
-    })();
-  </script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>
