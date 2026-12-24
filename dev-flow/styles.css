@@ -545,38 +545,6 @@ svg {
   .flow-switch { top: 58px; left: 14px; transform: none; max-width: calc(100% - 28px); align-items: flex-start; }
 }
 
-/* JSON Inspection Panel */
-.json-panel {
-  flex: 1;
-  min-height: 0;
-  margin: 58px 16px 56px;
-  border-radius: 14px;
-  border: 1px solid var(--line-border);
-  background: var(--bg-surface);
-  box-shadow: var(--shadow-card);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.json-panel-bar {
-  height: 38px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--line-hairline);
-  background: #fcfcfd;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 12px;
-}
-.json-file-path { font-family: var(--font-mono); color: var(--ink-secondary); font-weight: 560; }
-.json-commit-preview { color: var(--ink-muted); font-family: var(--font-mono); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.json-code { flex: 1; margin: 0; padding: 12px 0; overflow: auto; font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--ink-body); }
-.json-line { display: flex; padding: 0 16px; }
-.json-line.is-diff { background: #fff8eb; }
-.json-ln { width: 36px; color: var(--ink-faint); user-select: none; text-align: right; padding-right: 14px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.json-tx { white-space: pre; }
-
 /* Bottom-left Zoom Pill & Bottom-right Status Dock */
 .zoom-controls {
   position: absolute;
@@ -723,8 +691,8 @@ svg {
 .agent-tab.is-active { background: var(--obsidian); color: #ffffff; }
 
 .picker-list { max-height: 320px; overflow-y: auto; padding-right: 2px; }
-.picker-list::-webkit-scrollbar, .json-code::-webkit-scrollbar { width: 6px; height: 6px; }
-.picker-list::-webkit-scrollbar-thumb, .json-code::-webkit-scrollbar-thumb { background: #dcdce3; border-radius: 999px; }
+.picker-list::-webkit-scrollbar { width: 6px; height: 6px; }
+.picker-list::-webkit-scrollbar-thumb { background: #dcdce3; border-radius: 999px; }
 
 .picker-group-label { padding: 8px 9px 4px; font-size: 11px; font-weight: 560; color: var(--ink-muted); display: flex; align-items: center; justify-content: space-between; }
 .picker-option {

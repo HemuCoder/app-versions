@@ -7,6 +7,7 @@
   <title>dev-flow · 工作流模型配置</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./report-drawer.css">
+  <link rel="stylesheet" href="./file-view.css">
 </head>
 <body>
   <div class="app-shell">
@@ -109,7 +110,7 @@
         <div class="canvas-toolbar">
           <div class="segmented-tabs" role="tablist" aria-label="视图切换">
             <button class="seg-tab is-active" id="tabCanvas" role="tab" aria-selected="true" type="button">画布</button>
-            <button class="seg-tab" id="tabJson" role="tab" aria-selected="false" type="button">flow.json</button>
+            <button class="seg-tab" id="tabFiles" role="tab" aria-selected="false" type="button">文件</button>
           </div>
           <div class="sha-chip" id="shaChip" aria-live="polite"></div>
         </div>
@@ -126,12 +127,12 @@
           </div>
         </div>
 
-        <div class="json-panel" id="jsonPanel" hidden>
-          <div class="json-panel-bar">
-            <span class="json-file-path">dev-flow/flow.json</span>
-            <span class="json-commit-preview" id="jsonCommitPreview"></span>
-          </div>
-          <pre class="json-code" id="jsonCode"></pre>
+        <div class="files-panel" id="filesPanel" hidden>
+          <nav class="file-tree" id="fileTree" aria-label="dev-flow 文件"></nav>
+          <section class="file-view" aria-label="文件内容">
+            <header class="file-bar" id="fileBar"></header>
+            <div class="file-body" id="fileBody"></div>
+          </section>
         </div>
 
         <div class="zoom-controls" id="zoomControls" aria-label="画布缩放">
@@ -175,7 +176,7 @@
     <header class="report-head">
       <div class="report-head-main">
         <h2 class="report-title" id="reportTitle"></h2>
-        <p class="report-sub">协调者按大汇报模板来写：先给结论和要你做的事，块的多少和顺序看内容。下面是示例，内容是虚构的。<a id="reportGuideLink" target="_blank" rel="noreferrer">模板写法 ↗</a></p>
+        <p class="report-sub">协调者按大汇报模板来写：先给结论和要你做的事，块的多少和顺序看内容。下面是示例，内容是虚构的。<button class="link-btn" id="reportGuideLink" type="button">看模板写法</button></p>
       </div>
       <button class="zoom-btn" id="reportClose" type="button" title="关闭" aria-label="关闭">
         <svg class="icon-13" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.25 4.25 7.5 7.5M11.75 4.25l-7.5 7.5"/></svg>

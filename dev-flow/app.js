@@ -1,5 +1,7 @@
 import {
   REPOSITORY,
+  SKILL_DIR,
+  FILE_PATH,
   FILE_WEB_URL,
   HISTORY_WEB_URL,
   TOKEN_STORAGE_KEY,
@@ -14,6 +16,10 @@ import {
 } from './flow-api.js';
 import { createModelPicker } from './picker.js';
 import { createReportDrawer } from './report-drawer.js';
+import { createSkillFiles } from './skill-files.js';
+import { createFileView } from './file-view.js';
+
+const FLOW_FILE = FILE_PATH.slice(SKILL_DIR.length);
 
 const ICONS = {
   draft: '<svg viewBox="0 0 16 16"><path d="M11.5 2.25 13.75 4.5 5.5 12.75l-3 .75.75-3 8.25-8.25Z"/><path d="m9.75 4 2.25 2.25"/></svg>',
@@ -73,7 +79,7 @@ const el = {
   historyLink: document.querySelector('#historyLink'),
   tokenLink: document.querySelector('#tokenLink'),
   tabCanvas: document.querySelector('#tabCanvas'),
-  tabJson: document.querySelector('#tabJson'),
+  tabFiles: document.querySelector('#tabFiles'),
   flowTabs: document.querySelector('#flowTabs'),
   flowWhen: document.querySelector('#flowWhen'),
   reportScrim: document.querySelector('#reportScrim'),
@@ -87,9 +93,10 @@ const el = {
   canvasStage: document.querySelector('#canvasStage'),
   wiresLayer: document.querySelector('#wiresLayer'),
   flowGrid: document.querySelector('#flowGrid'),
-  jsonPanel: document.querySelector('#jsonPanel'),
-  jsonCode: document.querySelector('#jsonCode'),
-  jsonCommitPreview: document.querySelector('#jsonCommitPreview'),
+  filesPanel: document.querySelector('#filesPanel'),
+  fileTree: document.querySelector('#fileTree'),
+  fileBar: document.querySelector('#fileBar'),
+  fileBody: document.querySelector('#fileBody'),
   zoomControls: document.querySelector('#zoomControls'),
   zoomOutButton: document.querySelector('#zoomOutButton'),
   zoomResetButton: document.querySelector('#zoomResetButton'),
@@ -145,21 +152,61 @@ const picker = createModelPicker({
     });
     updateChromeState();
     drawWires();
-    renderJsonPreview();
+    refreshFiles();
   },
   onActiveChange: key => highlightNodeWires(key)
 });
+
+const skillFiles = createSkillFiles(() => state.token);
+
+// flow.json 显示页面上正在改的这份，和远端不同的行标出来
+function liveFlowJson() {
+  const changes = changedRoles();
+  return {
+    text: JSON.stringify(state.data, null, 2),
+    base: JSON.stringify(state.originalData, null, 2),
+    note: changes.length ? `未生效：${commitMessage(changes)}` : '与远端一致'
+  };
+}
+
+// 文件旁边标出用到它的角色或汇报，名字取自 flow.json
+function fileLabel(path) {
+  const roles = Object.entries(state.data.roles).filter(([, role]) => role.prompt === path).map(([name]) => name);
+  const reports = state.data.flows.flatMap(flow => flow.stages)
+    .filter(stage => stage.report && stage.report.example === path)
+    .map(stage => stage.report.name);
+  return [...new Set([...roles, ...reports])].join(' · ');
+}
+
+const fileView = createFileView({
+  treeEl: el.fileTree,
+  barEl: el.fileBar,
+  bodyEl: el.fileBody,
+  files: skillFiles,
+  liveFile: path => (path === FLOW_FILE ? liveFlowJson() : undefined),
+  labelFor: fileLabel
+});
+
+function refreshFiles() {
+  if (state.view === 'files') fileView.render();
+}
+
+function openFile(path) {
+  switchView('files');
+  fileView.open(path);
+}
 
 const reportDrawer = createReportDrawer({
   scrimEl: el.reportScrim,
   drawerEl: el.reportDrawer,
   titleEl: el.reportTitle,
-  guideLinkEl: el.reportGuideLink,
+  guideEl: el.reportGuideLink,
   closeEl: el.reportClose,
   statusEl: el.reportStatus,
   frameEl: el.reportFrame,
-  getToken: () => state.token,
-  onOpen: () => picker.close()
+  loadPage: path => skillFiles.report(path),
+  onOpen: () => picker.close(),
+  onGuide: () => openFile('report/README.md')
 });
 
 function isRoleChanged(roleName) {
@@ -413,7 +460,7 @@ function render(shouldFit = false) {
   updateChromeState();
   drawWires();
   if (shouldFit) fitToViewport();
-  renderJsonPreview();
+  refreshFiles();
 }
 
 function portCenterInStage(portEl) {
@@ -496,29 +543,6 @@ function zoomAtPoint(nextZoom, cx, cy) {
   state.zoom = nextZoom;
   applyTransform();
   picker.close();
-}
-
-function renderJsonPreview() {
-  if (!state.data) return;
-  const currentLines = JSON.stringify(state.data, null, 2).split('\n');
-  const origLines = JSON.stringify(state.originalData, null, 2).split('\n');
-  const changes = changedRoles();
-  el.jsonCommitPreview.textContent = changes.length ? commitMessage(changes) : '与远端 flow.json 一致';
-  el.jsonCode.innerHTML = '';
-  const frag = document.createDocumentFragment();
-  currentLines.forEach((line, idx) => {
-    const row = document.createElement('div');
-    row.className = `json-line${origLines[idx] !== line ? ' is-diff' : ''}`;
-    const ln = document.createElement('span');
-    ln.className = 'json-ln';
-    ln.textContent = String(idx + 1);
-    const tx = document.createElement('span');
-    tx.className = 'json-tx';
-    tx.textContent = line;
-    row.append(ln, tx);
-    frag.appendChild(row);
-  });
-  el.jsonCode.appendChild(frag);
 }
 
 function resolveDockView(changes) {
@@ -605,7 +629,7 @@ async function loadConfig() {
 
 async function reloadConfig(preserveChanges = false) {
   picker.close();
-  reportDrawer.clearCache();
+  skillFiles.reset();
   const pending = preserveChanges === true ? changedRoles() : [];
   state.loading = true;
   state.dockNotice = null;
@@ -678,6 +702,7 @@ function resetChanges() {
 function logout() {
   picker.close();
   reportDrawer.close();
+  skillFiles.reset();
   localStorage.removeItem(TOKEN_STORAGE_KEY);
   state.token = '';
   state.data = null;
@@ -698,18 +723,18 @@ function switchView(view) {
   const onCanvas = view === 'canvas';
   el.tabCanvas.classList.toggle('is-active', onCanvas);
   el.tabCanvas.setAttribute('aria-selected', String(onCanvas));
-  el.tabJson.classList.toggle('is-active', !onCanvas);
-  el.tabJson.setAttribute('aria-selected', String(!onCanvas));
+  el.tabFiles.classList.toggle('is-active', !onCanvas);
+  el.tabFiles.setAttribute('aria-selected', String(!onCanvas));
   el.canvasViewport.hidden = !onCanvas;
   el.zoomControls.hidden = !onCanvas;
   el.flowTabs.hidden = !onCanvas;
   el.flowWhen.hidden = !onCanvas;
-  el.jsonPanel.hidden = onCanvas;
+  el.filesPanel.hidden = onCanvas;
   if (onCanvas) {
     drawWires();
     applyTransform();
   } else {
-    renderJsonPreview();
+    fileView.render();
   }
 }
 
@@ -752,7 +777,7 @@ el.resetButton.addEventListener('click', resetChanges);
 el.saveButton.addEventListener('click', saveConfig);
 el.logoutButton.addEventListener('click', logout);
 el.tabCanvas.addEventListener('click', () => switchView('canvas'));
-el.tabJson.addEventListener('click', () => switchView('json'));
+el.tabFiles.addEventListener('click', () => switchView('files'));
 el.zoomOutButton.addEventListener('click', () => zoomAtPoint(Math.max(0.55, Math.round((state.zoom - 0.1) * 20) / 20), el.canvasViewport.clientWidth / 2, el.canvasViewport.clientHeight / 2));
 el.zoomInButton.addEventListener('click', () => zoomAtPoint(Math.min(1.35, Math.round((state.zoom + 0.1) * 20) / 20), el.canvasViewport.clientWidth / 2, el.canvasViewport.clientHeight / 2));
 el.zoomResetButton.addEventListener('click', () => {

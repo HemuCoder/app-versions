@@ -1,0 +1,227 @@
+/* 文件：左边 dev-flow 的文件树，右边文件内容 */
+.files-panel {
+  flex: 1;
+  min-height: 0;
+  margin: 58px 16px 56px;
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  border-radius: 14px;
+  border: 1px solid var(--line-border);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.file-tree {
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 8px 16px;
+  border-right: 1px solid var(--line-hairline);
+  background: #fcfcfd;
+}
+.tree-row {
+  --depth: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 29px;
+  padding: 4px 8px 4px calc(8px + var(--depth) * 14px);
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-body);
+  font-size: 12.5px;
+  text-align: left;
+}
+.tree-row svg { width: 14px; height: 14px; color: var(--ink-muted); }
+.tree-row.is-dir { color: var(--ink-secondary); cursor: default; }
+.tree-row.is-file { transition: background-color 0.12s ease; }
+.tree-row.is-file:hover { background: var(--bg-subtle); }
+.tree-row.is-selected,
+.tree-row.is-selected:hover { background: #ebebf0; color: var(--ink-strong); }
+.tree-row.is-selected svg { color: var(--ink-strong); }
+.tree-name { flex-shrink: 0; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.tree-row.is-dir .tree-name { font-weight: 600; }
+.tree-row.is-selected .tree-name { font-weight: 600; }
+.tree-row.is-dirty .tree-name::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--amber-dot);
+  vertical-align: 1px;
+}
+.tree-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+}
+
+.file-view { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.file-bar {
+  min-height: 46px;
+  padding: 7px 12px 7px 20px;
+  border-bottom: 1px solid var(--line-hairline);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.file-crumbs {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.file-crumbs strong { color: var(--ink-strong); font-weight: 600; }
+.file-chip {
+  min-width: 0;
+  max-width: 46%;
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-hairline);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 540;
+}
+.file-chip.is-dirty { background: var(--amber-bg); border-color: var(--amber-line); color: var(--amber-ink); }
+.file-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.file-modes { padding: 2px; }
+.file-modes .seg-tab { height: 24px; padding: 0 10px; font-size: 11.5px; }
+.file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 540;
+  text-decoration: none;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+.file-link:hover { background: var(--bg-subtle); color: var(--ink-strong); }
+.file-link svg { width: 12px; height: 12px; }
+
+.file-body { flex: 1; min-height: 0; overflow: auto; }
+.file-body.is-frame { display: flex; overflow: hidden; }
+.file-frame { flex: 1; border: 0; background: var(--bg-surface); }
+.file-status { display: flex; align-items: center; gap: 10px; margin: 22px 26px; font-size: 12.5px; color: var(--ink-muted); }
+.file-tree .file-status { margin: 12px 8px; flex-wrap: wrap; }
+
+/* 源码：行号加内容，长行折行 */
+.code-view { padding: 12px 0 32px; font-family: var(--font-mono); font-size: 12px; line-height: 1.62; color: var(--ink-body); }
+.code-line { display: flex; padding-right: 20px; }
+.code-line.is-diff { background: #fff8eb; }
+.code-ln {
+  width: 52px;
+  flex-shrink: 0;
+  padding-right: 16px;
+  text-align: right;
+  color: var(--ink-faint);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.code-tx { min-width: 0; white-space: pre-wrap; word-break: break-word; }
+
+/* Markdown：GitHub 渲染出的 HTML，按这个页面的字号和颜色排 */
+.md-doc { max-width: 860px; padding: 26px 36px 48px; }
+.md-meta {
+  margin: 0 0 24px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  border: 1px solid var(--line-hairline);
+  border-radius: 10px;
+  background: #fcfcfd;
+  overflow: hidden;
+}
+.md-meta dt,
+.md-meta dd { margin: 0; padding: 9px 14px; border-bottom: 1px solid var(--line-hairline); }
+.md-meta dt { padding-right: 6px; color: var(--ink-muted); font-family: var(--font-mono); font-size: 11.5px; line-height: 1.75; }
+.md-meta dd { color: var(--ink-body); font-size: 12.5px; line-height: 1.7; }
+.md-meta dt:nth-last-of-type(1),
+.md-meta dd:nth-last-of-type(1) { border-bottom: 0; }
+
+.md-body { color: var(--ink-body); font-size: 13.5px; line-height: 1.78; word-break: break-word; }
+.md-body > :first-child,
+.md-body > .markdown-heading:first-child > :first-child { margin-top: 0; }
+.md-body h1,
+.md-body h2,
+.md-body h3 { color: var(--ink-strong); letter-spacing: -0.01em; line-height: 1.4; }
+.md-body h1 { margin: 0 0 16px; font-size: 21px; font-weight: 660; }
+.md-body h2 { margin: 34px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line-hairline); font-size: 16px; font-weight: 640; }
+.md-body h3 { margin: 24px 0 8px; font-size: 14px; font-weight: 620; }
+.md-body .anchor { display: none; }
+.md-body p { margin: 10px 0; }
+.md-body ul,
+.md-body ol { margin: 8px 0; padding-left: 22px; }
+.md-body li { margin: 4px 0; }
+.md-body li > p { margin: 4px 0; }
+.md-body li > ul,
+.md-body li > ol { margin: 4px 0; }
+.md-body strong { color: var(--ink-strong); font-weight: 620; }
+.md-body hr { margin: 24px 0; border: 0; border-top: 1px solid var(--line-hairline); }
+.md-body code { padding: 1px 5px; border-radius: 5px; background: #f1f1f5; color: #3f3f46; font-family: var(--font-mono); font-size: 0.86em; }
+.md-body pre {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-hairline);
+  border-radius: 10px;
+  background: #f8f8fa;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.62;
+}
+.md-body pre code { padding: 0; background: none; color: inherit; font-size: inherit; }
+.md-body .highlight { margin: 12px 0; }
+.md-body .highlight pre { margin: 0; }
+.md-body blockquote {
+  margin: 14px 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--line-strong);
+  border-radius: 0 8px 8px 0;
+  background: #fafafb;
+  color: var(--ink-secondary);
+}
+.md-body blockquote > :first-child { margin-top: 0; }
+.md-body blockquote > :last-child { margin-bottom: 0; }
+.md-body table { display: block; width: max-content; max-width: 100%; margin: 14px 0; overflow: auto; border-collapse: collapse; font-size: 12.5px; }
+.md-body th,
+.md-body td { padding: 7px 11px; border: 1px solid var(--line-border); text-align: left; vertical-align: top; line-height: 1.62; }
+.md-body th { background: #f7f7f9; color: var(--ink-strong); font-weight: 600; }
+
+/* GitHub 代码高亮用到的几类，颜色压低 */
+.md-body .pl-c { color: #8b8b94; }
+.md-body .pl-s,
+.md-body .pl-pds { color: #0f7b52; }
+.md-body .pl-k { color: #b4235a; }
+.md-body .pl-en,
+.md-body .pl-e { color: #6d28d9; }
+.md-body .pl-c1,
+.md-body .pl-v { color: #1d4ed8; }
+.md-body .pl-ent { color: #15803d; }
+
+.file-tree::-webkit-scrollbar,
+.file-body::-webkit-scrollbar { width: 8px; height: 8px; }
+.file-tree::-webkit-scrollbar-thumb,
+.file-body::-webkit-scrollbar-thumb { background: #dcdce3; border-radius: 999px; }
+
+@media (max-width: 1080px) {
+  .files-panel { grid-template-columns: 220px minmax(0, 1fr); }
+  .md-doc { padding: 22px 24px 40px; }
+}

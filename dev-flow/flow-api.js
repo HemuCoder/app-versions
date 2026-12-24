@@ -1,11 +1,11 @@
 export const REPOSITORY = 'HemuCoder/DanaSkill';
 export const BRANCH = 'borun/local-dev';
-export const FILE_PATH = 'dev-flow/flow.json';
-const FLOW_DIR = 'dev-flow';
-const contentsUrl = path => `https://api.github.com/repos/${REPOSITORY}/contents/${path}`;
-export const API_URL = contentsUrl(FILE_PATH);
-export const REPORT_GUIDE_URL = `https://github.com/${REPOSITORY}/blob/${BRANCH}/${FLOW_DIR}/report/README.md`;
-export const FILE_WEB_URL = `https://github.com/${REPOSITORY}/blob/${BRANCH}/${FILE_PATH}`;
+export const SKILL_DIR = 'dev-flow/';
+export const FILE_PATH = `${SKILL_DIR}flow.json`;
+const API_ROOT = `https://api.github.com/repos/${REPOSITORY}`;
+export const API_URL = `${API_ROOT}/contents/${FILE_PATH}`;
+export const fileWebUrl = path => `https://github.com/${REPOSITORY}/blob/${BRANCH}/${path}`;
+export const FILE_WEB_URL = fileWebUrl(FILE_PATH);
 export const HISTORY_WEB_URL = `https://github.com/${REPOSITORY}/commits/${BRANCH}/${FILE_PATH}`;
 export const TOKEN_STORAGE_KEY = 'dev-flow.github-token';
 export const TOKEN_URL = 'https://github.com/settings/personal-access-tokens/new?name=dev-flow%20%E9%85%8D%E7%BD%AE&description=%E6%9B%B4%E6%96%B0%20DanaSkill%20%E7%9A%84%20dev-flow%20%E9%85%8D%E7%BD%AE&target_name=HemuCoder&expires_in=366&contents=write';
@@ -89,10 +89,18 @@ export function validateFlow(data) {
   });
 }
 
+function requestFailed(response) {
+  return Object.assign(new Error('GitHub request failed'), { status: response.status });
+}
+
+async function getJson(token, url) {
+  const response = await fetch(url, { headers: authHeaders(token) });
+  if (!response.ok) throw requestFailed(response);
+  return response.json();
+}
+
 export async function fetchRemoteFlow(token) {
-  const response = await fetch(API_URL, { headers: authHeaders(token) });
-  if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
-  const payload = await response.json();
+  const payload = await getJson(token, API_URL);
   if (!isRecord(payload) || typeof payload.content !== 'string' || typeof payload.sha !== 'string' || !payload.sha) invalidFlow();
   let data;
   try {
@@ -104,11 +112,28 @@ export async function fetchRemoteFlow(token) {
   return { data, sha: payload.sha };
 }
 
-export async function fetchRepoText(token, path) {
-  const response = await fetch(contentsUrl(`${FLOW_DIR}/${path}`), { headers: authHeaders(token) });
-  if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
-  const payload = await response.json();
+// dev-flow 目录下的全部文件，路径去掉 dev-flow/ 前缀；sha 用来按内容缓存
+export async function fetchSkillTree(token) {
+  const payload = await getJson(token, `${API_ROOT}/git/trees/${encodeURIComponent(BRANCH)}?recursive=1`);
+  return payload.tree
+    .filter(item => item.type === 'blob' && item.path.startsWith(SKILL_DIR))
+    .map(item => ({ path: item.path.slice(SKILL_DIR.length), sha: item.sha }));
+}
+
+export async function fetchBlobText(token, sha) {
+  const payload = await getJson(token, `${API_ROOT}/git/blobs/${sha}`);
   return decodeBase64Utf8(payload.content);
+}
+
+// 用 GitHub 自己的渲染器，页面上不引第三方脚本：页面里存着有写权限的 token
+export async function renderMarkdown(token, text) {
+  const response = await fetch('https://api.github.com/markdown', {
+    method: 'POST',
+    headers: authHeaders(token, true),
+    body: JSON.stringify({ text, mode: 'markdown', context: REPOSITORY })
+  });
+  if (!response.ok) throw requestFailed(response);
+  return response.text();
 }
 
 export async function putRemoteFlow(token, data, sha, message) {
@@ -118,7 +143,7 @@ export async function putRemoteFlow(token, data, sha, message) {
     headers: authHeaders(token, true),
     body: JSON.stringify({ message, content: encodeBase64Utf8(content), sha })
   });
-  if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
+  if (!response.ok) throw requestFailed(response);
   const payload = await response.json();
   const contentInfo = isRecord(payload.content) ? payload.content : {};
   const commitInfo = isRecord(payload.commit) ? payload.commit : {};

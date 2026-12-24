@@ -1,25 +1,8 @@
-import { REPORT_GUIDE_URL, fetchRepoText, errorMessage } from './flow-api.js';
+import { errorMessage } from './flow-api.js';
 
-function reportPage(css, fragment) {
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>${css}</style>`
-    + '<style>body{padding:22px 26px 32px}</style></head>'
-    + `<body><div class="r">${fragment}</div></body></html>`;
-}
-
-export function createReportDrawer({ scrimEl, drawerEl, titleEl, guideLinkEl, closeEl, statusEl, frameEl, getToken, onOpen }) {
-  const cache = new Map();
+export function createReportDrawer({ scrimEl, drawerEl, titleEl, guideEl, closeEl, statusEl, frameEl, loadPage, onOpen, onGuide }) {
   let openName = '';
   let opener = null;
-  guideLinkEl.href = REPORT_GUIDE_URL;
-
-  function repoText(path) {
-    if (!cache.has(path)) {
-      const request = fetchRepoText(getToken(), path);
-      request.catch(() => cache.delete(path));
-      cache.set(path, request);
-    }
-    return cache.get(path);
-  }
 
   function setStatus(html, onRetry) {
     statusEl.hidden = !html;
@@ -45,9 +28,9 @@ export function createReportDrawer({ scrimEl, drawerEl, titleEl, guideLinkEl, cl
     setStatus('<span class="dock-pill is-info"><span class="spinner" aria-hidden="true"></span>正在读取模板…</span>');
     closeEl.focus();
     try {
-      const [css, fragment] = await Promise.all([repoText('report/kit.css'), repoText(report.example)]);
+      const page = await loadPage(report.example);
       if (openName !== report.name) return;
-      frameEl.srcdoc = reportPage(css, fragment);
+      frameEl.srcdoc = page;
       frameEl.hidden = false;
       setStatus('');
     } catch (error) {
@@ -68,7 +51,12 @@ export function createReportDrawer({ scrimEl, drawerEl, titleEl, guideLinkEl, cl
 
   closeEl.addEventListener('click', close);
   scrimEl.addEventListener('click', close);
+  guideEl.addEventListener('click', () => {
+    opener = null;
+    close();
+    onGuide();
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
-  return { open, close, clearCache: () => cache.clear() };
+  return { open, close };
 }
