@@ -1,7 +1,10 @@
 export const REPOSITORY = 'HemuCoder/DanaSkill';
 export const BRANCH = 'borun/local-dev';
 export const FILE_PATH = 'dev-flow/flow.json';
-export const API_URL = `https://api.github.com/repos/${REPOSITORY}/contents/${FILE_PATH}`;
+const FLOW_DIR = 'dev-flow';
+const contentsUrl = path => `https://api.github.com/repos/${REPOSITORY}/contents/${path}`;
+export const API_URL = contentsUrl(FILE_PATH);
+export const REPORT_GUIDE_URL = `https://github.com/${REPOSITORY}/blob/${BRANCH}/${FLOW_DIR}/report/README.md`;
 export const FILE_WEB_URL = `https://github.com/${REPOSITORY}/blob/${BRANCH}/${FILE_PATH}`;
 export const HISTORY_WEB_URL = `https://github.com/${REPOSITORY}/commits/${BRANCH}/${FILE_PATH}`;
 export const TOKEN_STORAGE_KEY = 'dev-flow.github-token';
@@ -13,6 +16,10 @@ export function isRecord(value) {
 
 export function stageRoles(stage) {
   return stage.roles === undefined ? [] : stage.roles;
+}
+
+export function flowsUsingRole(data, roleName) {
+  return data.flows.filter(flow => flow.stages.some(stage => stageRoles(stage).includes(roleName))).map(flow => flow.name);
 }
 
 export function cloneData(data) {
@@ -47,23 +54,38 @@ function invalidFlow() {
   throw new Error('配置格式不正确');
 }
 
-export function validateFlow(data) {
-  if (!isRecord(data) || !Array.isArray(data.stages) || !isRecord(data.models)) invalidFlow();
-  const agents = Object.keys(data.models);
+const isText = value => typeof value === 'string' && value.length > 0;
+const isOptionalText = value => value === undefined || typeof value === 'string';
+
+function validateModels(models) {
+  const agents = Object.keys(models);
   if (!agents.length) invalidFlow();
   agents.forEach(agent => {
-    const models = data.models[agent];
-    if (!Array.isArray(models) || !models.length || models.some(m => typeof m !== 'string' || !m)) invalidFlow();
+    const list = models[agent];
+    if (!Array.isArray(list) || !list.length || !list.every(isText)) invalidFlow();
   });
-  data.stages.forEach(stage => {
-    if (!isRecord(stage) || typeof stage.name !== 'string' || !stage.name) invalidFlow();
-    if (stage.note !== undefined && typeof stage.note !== 'string') invalidFlow();
-    if (stage.roles !== undefined && !Array.isArray(stage.roles)) invalidFlow();
-    stageRoles(stage).forEach(role => {
-      if (!isRecord(role) || typeof role.name !== 'string' || !role.name || typeof role.agent !== 'string' || typeof role.model !== 'string') invalidFlow();
-      if (!Object.prototype.hasOwnProperty.call(data.models, role.agent) || !data.models[role.agent].includes(role.model)) invalidFlow();
-      if (role.note !== undefined && typeof role.note !== 'string') invalidFlow();
-    });
+}
+
+function validateRoles(roles, models) {
+  Object.values(roles).forEach(role => {
+    if (!isRecord(role) || !isText(role.agent) || !isText(role.model) || !isOptionalText(role.note)) invalidFlow();
+    if (!Object.prototype.hasOwnProperty.call(models, role.agent) || !models[role.agent].includes(role.model)) invalidFlow();
+  });
+}
+
+function validateStage(stage, roles) {
+  if (!isRecord(stage) || !isText(stage.name) || !isOptionalText(stage.note)) invalidFlow();
+  if (stage.roles !== undefined && (!Array.isArray(stage.roles) || !stage.roles.every(name => Object.prototype.hasOwnProperty.call(roles, name)))) invalidFlow();
+  if (stage.report !== undefined && (!isRecord(stage.report) || !isText(stage.report.name) || !isText(stage.report.example))) invalidFlow();
+}
+
+export function validateFlow(data) {
+  if (!isRecord(data) || !isRecord(data.roles) || !Array.isArray(data.flows) || !data.flows.length || !isRecord(data.models)) invalidFlow();
+  validateModels(data.models);
+  validateRoles(data.roles, data.models);
+  data.flows.forEach(flow => {
+    if (!isRecord(flow) || !isText(flow.name) || !isOptionalText(flow.when) || !Array.isArray(flow.stages) || !flow.stages.length) invalidFlow();
+    flow.stages.forEach(stage => validateStage(stage, data.roles));
   });
 }
 
@@ -80,6 +102,13 @@ export async function fetchRemoteFlow(token) {
   }
   validateFlow(data);
   return { data, sha: payload.sha };
+}
+
+export async function fetchRepoText(token, path) {
+  const response = await fetch(contentsUrl(`${FLOW_DIR}/${path}`), { headers: authHeaders(token) });
+  if (!response.ok) throw Object.assign(new Error('GitHub request failed'), { status: response.status });
+  const payload = await response.json();
+  return decodeBase64Utf8(payload.content);
 }
 
 export async function putRemoteFlow(token, data, sha, message) {
