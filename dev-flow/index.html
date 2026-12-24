@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light">
   <title>dev-flow · 工作流模型配置</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./report-drawer.css">
 </head>
 <body>
   <div class="app-shell">
@@ -113,6 +114,11 @@
           <div class="sha-chip" id="shaChip" aria-live="polite"></div>
         </div>
 
+        <div class="flow-switch">
+          <div class="segmented-tabs" id="flowTabs" role="tablist" aria-label="流程切换"></div>
+          <span class="flow-when" id="flowWhen"></span>
+        </div>
+
         <div class="canvas-viewport" id="canvasViewport">
           <div class="canvas-stage" id="canvasStage">
             <svg class="wires-layer" id="wiresLayer" aria-hidden="true"></svg>
@@ -163,6 +169,21 @@
     </div>
     <div class="picker-list" id="pickerList" role="listbox"></div>
   </div>
+
+  <div class="report-scrim" id="reportScrim" hidden></div>
+  <aside class="report-drawer" id="reportDrawer" role="dialog" aria-modal="true" aria-labelledby="reportTitle" hidden>
+    <header class="report-head">
+      <div class="report-head-main">
+        <h2 class="report-title" id="reportTitle"></h2>
+        <p class="report-sub">协调者按大汇报模板来写：先给结论和要你做的事，块的多少和顺序看内容。下面是示例，内容是虚构的。<a id="reportGuideLink" target="_blank" rel="noreferrer">模板写法 ↗</a></p>
+      </div>
+      <button class="zoom-btn" id="reportClose" type="button" title="关闭" aria-label="关闭">
+        <svg class="icon-13" viewBox="0 0 16 16" aria-hidden="true"><path d="m4.25 4.25 7.5 7.5M11.75 4.25l-7.5 7.5"/></svg>
+      </button>
+    </header>
+    <div class="report-status" id="reportStatus" role="status" aria-live="polite" hidden></div>
+    <iframe class="report-frame" id="reportFrame" title="汇报模板示例" sandbox hidden></iframe>
+  </aside>
 
   <script type="module" src="./app.js"></script>
 </body>

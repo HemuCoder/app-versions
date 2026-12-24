@@ -97,7 +97,7 @@ export function createModelPicker({ popoverEl, searchEl, agentsEl, listEl, getMo
 
   function renderOptions(scrollToSelected) {
     if (!target) return;
-    const { current, original } = getRolePair(target.stageIndex, target.roleIndex);
+    const { current, original } = getRolePair(target.roleName);
     const modelsMap = getModelsMap();
     const query = searchEl.value.trim().toLowerCase();
 
@@ -149,8 +149,8 @@ export function createModelPicker({ popoverEl, searchEl, agentsEl, listEl, getMo
     currentTarget.cardEl.focus();
   }
 
-  function open(cardEl, stageIndex, roleIndex) {
-    const key = `role-${stageIndex}-${roleIndex}`;
+  function open(cardEl, roleName) {
+    const key = cardEl.dataset.nodeKey;
     if (!popoverEl.hidden && activeKey === key) {
       close();
       return;
@@ -158,7 +158,7 @@ export function createModelPicker({ popoverEl, searchEl, agentsEl, listEl, getMo
     document.querySelectorAll('.node-card.is-open').forEach(n => n.classList.remove('is-open'));
     cardEl.classList.add('is-open');
     activeKey = key;
-    target = { cardEl, stageIndex, roleIndex };
+    target = { cardEl, roleName };
     agentFilter = 'all';
     searchEl.value = '';
     popoverEl.hidden = false;
