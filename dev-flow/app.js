@@ -2,19 +2,18 @@ import {
   REPOSITORY,
   FILE_WEB_URL,
   HISTORY_WEB_URL,
-  REPORT_GUIDE_URL,
   TOKEN_STORAGE_KEY,
   TOKEN_URL,
   stageRoles,
   flowsUsingRole,
   cloneData,
   fetchRemoteFlow,
-  fetchRepoText,
   putRemoteFlow,
   commitMessage,
   errorMessage
 } from './flow-api.js';
 import { createModelPicker } from './picker.js';
+import { createReportDrawer } from './report-drawer.js';
 
 const ICONS = {
   draft: '<svg viewBox="0 0 16 16"><path d="M11.5 2.25 13.75 4.5 5.5 12.75l-3 .75.75-3 8.25-8.25Z"/><path d="m9.75 4 2.25 2.25"/></svg>',
@@ -120,12 +119,7 @@ const state = {
 el.fileLink.href = FILE_WEB_URL;
 el.historyLink.href = HISTORY_WEB_URL;
 el.tokenLink.href = TOKEN_URL;
-el.reportGuideLink.href = REPORT_GUIDE_URL;
 if (state.token) el.tokenInput.value = state.token;
-
-const reportCache = new Map();
-let openReportName = '';
-let reportOpener = null;
 
 function currentFlow() {
   return state.data.flows[state.flowIndex];
@@ -156,6 +150,18 @@ const picker = createModelPicker({
   onActiveChange: key => highlightNodeWires(key)
 });
 
+const reportDrawer = createReportDrawer({
+  scrimEl: el.reportScrim,
+  drawerEl: el.reportDrawer,
+  titleEl: el.reportTitle,
+  guideLinkEl: el.reportGuideLink,
+  closeEl: el.reportClose,
+  statusEl: el.reportStatus,
+  frameEl: el.reportFrame,
+  getToken: () => state.token,
+  onOpen: () => picker.close()
+});
+
 function isRoleChanged(roleName) {
   const current = state.data.roles[roleName];
   const original = state.originalData.roles[roleName];
@@ -181,7 +187,7 @@ function setWorkspaceVisible(visible) {
   el.logoutButton.hidden = !visible;
   if (!visible) {
     picker.close();
-    closeReport();
+    reportDrawer.close();
   }
 }
 
@@ -243,11 +249,11 @@ function makeReportCard(card, pill, report) {
   pill.className = 'report-pill';
   pill.innerHTML = `${ICONS.report}<span></span>${ICONS.open}`;
   pill.querySelector('span').textContent = `查看${report.name}模板`;
-  card.addEventListener('click', e => { e.stopPropagation(); openReport(report); });
+  card.addEventListener('click', e => { e.stopPropagation(); reportDrawer.open(report); });
   card.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      openReport(report);
+      reportDrawer.open(report);
     }
   });
   card.addEventListener('mouseenter', () => highlightNodeWires(card.dataset.nodeKey));
@@ -599,7 +605,7 @@ async function loadConfig() {
 
 async function reloadConfig(preserveChanges = false) {
   picker.close();
-  reportCache.clear();
+  reportDrawer.clearCache();
   const pending = preserveChanges === true ? changedRoles() : [];
   state.loading = true;
   state.dockNotice = null;
@@ -671,7 +677,7 @@ function resetChanges() {
 
 function logout() {
   picker.close();
-  closeReport();
+  reportDrawer.close();
   localStorage.removeItem(TOKEN_STORAGE_KEY);
   state.token = '';
   state.data = null;
@@ -705,66 +711,6 @@ function switchView(view) {
   } else {
     renderJsonPreview();
   }
-}
-
-function repoText(path) {
-  if (!reportCache.has(path)) {
-    const request = fetchRepoText(state.token, path);
-    request.catch(() => reportCache.delete(path));
-    reportCache.set(path, request);
-  }
-  return reportCache.get(path);
-}
-
-function reportPage(css, fragment) {
-  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>${css}</style>`
-    + '<style>body{padding:22px 26px 32px}</style></head>'
-    + `<body><div class="r">${fragment}</div></body></html>`;
-}
-
-function setReportStatus(html, onRetry) {
-  el.reportStatus.hidden = !html;
-  el.reportStatus.innerHTML = html;
-  if (onRetry) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'dock-action';
-    btn.textContent = '重试';
-    btn.addEventListener('click', onRetry);
-    el.reportStatus.appendChild(btn);
-  }
-}
-
-async function openReport(report) {
-  picker.close();
-  if (el.reportDrawer.hidden) reportOpener = document.activeElement;
-  openReportName = report.name;
-  el.reportTitle.textContent = `${report.name}模板`;
-  el.reportScrim.hidden = false;
-  el.reportDrawer.hidden = false;
-  el.reportFrame.hidden = true;
-  setReportStatus('<span class="dock-pill is-info"><span class="spinner" aria-hidden="true"></span>正在读取模板…</span>');
-  el.reportClose.focus();
-  try {
-    const [css, fragment] = await Promise.all([repoText('report/kit.css'), repoText(report.example)]);
-    if (openReportName !== report.name) return;
-    el.reportFrame.srcdoc = reportPage(css, fragment);
-    el.reportFrame.hidden = false;
-    setReportStatus('');
-  } catch (error) {
-    if (openReportName !== report.name) return;
-    setReportStatus(`<span class="dock-pill is-err">读取失败</span><span class="dock-msg">${errorMessage(error, '载入')}</span>`, () => openReport(report));
-  }
-}
-
-function closeReport() {
-  if (el.reportDrawer.hidden) return;
-  openReportName = '';
-  el.reportDrawer.hidden = true;
-  el.reportScrim.hidden = true;
-  el.reportFrame.removeAttribute('srcdoc');
-  if (reportOpener && reportOpener.isConnected) reportOpener.focus();
-  reportOpener = null;
 }
 
 let panDrag = null;
@@ -817,9 +763,6 @@ el.zoomResetButton.addEventListener('click', () => {
   picker.close();
 });
 el.zoomFitButton.addEventListener('click', () => { picker.close(); fitToViewport(); });
-el.reportClose.addEventListener('click', closeReport);
-el.reportScrim.addEventListener('click', closeReport);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReport(); });
 window.addEventListener('resize', () => { if (state.data && state.view === 'canvas') { picker.close(); drawWires(); } });
 
 if (state.token) loadConfig();
